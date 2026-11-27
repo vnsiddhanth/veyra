@@ -122,7 +122,7 @@ Order matters: check people can finish a job and measure it before adding larger
 - [ ] **Anonymous export counter:** succeeded or failed only, no cookies and no file details. Update the privacy page first.
 - [x] **Image tools, first release:** crop, resize, rotate, compress, convert (JPG/PNG/WebP), adjust colour, text and watermark. Single-image tools on the existing tool pages.
 - [ ] **Automatic subtitles on the device:** check model size, speed on weak laptops, and accuracy on Indian accents and languages before committing.
-- [ ] **Social presets:** sizes and captions for Reels, Shorts and TikTok.
+- [x] **Social presets:** sizes for images and video. Automatic captions still wait on automatic subtitles.
 - [ ] **Batch processing** for compress and convert, images and video.
 - [ ] **Installable, offline app.**
 - [ ] **Text-based editing** from the transcript (needs automatic subtitles).

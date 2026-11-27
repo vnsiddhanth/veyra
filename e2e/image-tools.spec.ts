@@ -44,6 +44,14 @@ test('resize to half keeps proportions and stays PNG', async ({ page }) => {
   expect(pngSize(bytes)).toEqual({ width: 320, height: 180 });
 });
 
+test('a social size crops to shape instead of stretching', async ({ page }) => {
+  await open(page, 'resize-image');
+  await page.getByLabel('Quick size').selectOption('fill:1080x1350');
+  await expect(page.getByText(/Result: 1080×1350 PNG/)).toBeVisible();
+  const { bytes } = await save(page);
+  expect(pngSize(bytes)).toEqual({ width: 1080, height: 1350 });
+});
+
 test('crop to a square', async ({ page }) => {
   await open(page, 'crop-image');
   await page.getByLabel('Aspect').selectOption('1:1');

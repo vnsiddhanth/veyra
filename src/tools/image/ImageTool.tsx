@@ -8,6 +8,7 @@ import { CropSelector } from '../convert/CropSelector';
 import { CheckField, ColorField, NumberField, RangeField, SelectField, TextField } from '../shared/controls';
 import { ErrorBox, IMAGE_ACCEPT, SourceDrop, useObjectUrl } from '../shared/ToolParts';
 import {
+  cropToAspect,
   DEFAULT_SETTINGS,
   defaultFormat,
   fitInside,
@@ -204,6 +205,12 @@ export function ImageTool({ tool }: { tool: ToolDef }) {
               onChange={(v) => {
                 if (v === 'custom') return;
                 const [kind, n] = v.split(':') as [string, string];
+                if (kind === 'fill') {
+                  // Social sizes: crop to the shape from the centre, then scale, so nothing is stretched.
+                  const [tw, th] = n.split('x').map(Number) as [number, number];
+                  set({ rotate: 0, flipH: false, flipV: false, crop: cropToAspect(W, H, tw / th), resize: { width: tw, height: th } });
+                  return;
+                }
                 const o = orientedSize(W, H, s);
                 const size = kind === 'pct' ? { width: Math.round((o.width * Number(n)) / 100), height: Math.round((o.height * Number(n)) / 100) } : fitInside(o.width, o.height, Number(n), Number(n));
                 set({ resize: size });
@@ -216,7 +223,13 @@ export function ImageTool({ tool }: { tool: ToolDef }) {
                 ['box:1920', 'Fit in 1920 px'],
                 ['box:1280', 'Fit in 1280 px'],
                 ['box:1080', 'Fit in 1080 px'],
+                ['fill:1080x1080', 'Instagram square 1080×1080'],
+                ['fill:1080x1350', 'Instagram portrait 1080×1350'],
+                ['fill:1080x1920', 'Story, Reel or Short 1080×1920'],
+                ['fill:1280x720', 'YouTube thumbnail 1280×720'],
+                ['fill:1200x627', 'LinkedIn post 1200×627'],
               ]}
+              hint="Social sizes crop from the centre to the right shape first, so nothing is stretched."
             />
             <NumberField
               label="Width"
