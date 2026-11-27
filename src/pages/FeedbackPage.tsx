@@ -7,22 +7,7 @@ import { Button } from '@/components/ui/primitives';
 import { setPageMeta } from '@/utils/meta';
 import { pageInfo } from '@/seo/site';
 
-type Kind = 'bug' | 'complaint' | 'idea' | 'other';
-
-const KIND_LABEL: Record<Kind, string> = { bug: 'Bug', complaint: 'Complaint', idea: 'Idea', other: 'Other' };
-
-/** Facts about this browser that make a bug reproducible. No file names or content. */
-function systemInfo(): string {
-  const w = window as unknown as { VideoEncoder?: unknown; VideoDecoder?: unknown };
-  return [
-    `Browser: ${navigator.userAgent}`,
-    `Screen: ${screen.width}×${screen.height} @${window.devicePixelRatio}x`,
-    `WebCodecs: ${w.VideoEncoder && w.VideoDecoder ? 'yes' : 'no'}`,
-    `Cross-origin isolated: ${window.crossOriginIsolated ? 'yes' : 'no'}`,
-    `Cores: ${navigator.hardwareConcurrency ?? '?'}`,
-    `Page: ${location.origin}`,
-  ].join('\n');
-}
+import { buildReport, systemInfo, type ReportKind as Kind } from '@/utils/report';
 
 export default function FeedbackPage() {
   const [params] = useSearchParams();
@@ -37,24 +22,12 @@ export default function FeedbackPage() {
 
   const info = useMemo(systemInfo, []);
   const whereLabel = where === 'general' ? 'General' : where === 'editor' ? 'Editor' : (TOOLS.find((t) => t.slug === where)?.title ?? where);
-  const subject = `[Veyra ${KIND_LABEL[kind]}] ${whereLabel}: ${what.trim().split('\n')[0]!.slice(0, 60) || 'feedback'}`;
-  const body = [
-    `Type: ${KIND_LABEL[kind]}`,
-    `Where: ${whereLabel}`,
-    '',
-    'What happened:',
-    what.trim() || '(describe it here)',
-    ...(kind === 'bug' && steps.trim() ? ['', 'Steps to reproduce:', steps.trim()] : []),
-    ...(includeInfo ? ['', '---', info] : []),
-  ].join('\n');
-
-  const mailto = `mailto:${BRAND.supportEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  const issue = `${BRAND.repoUrl}/issues/new?title=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}&labels=${kind === 'bug' ? 'bug' : kind === 'idea' ? 'enhancement' : ''}`;
+  const { mailto, issue, text } = buildReport({ kind, where: whereLabel, what, steps, info: includeInfo ? info : null });
   const ready = what.trim().length >= 5;
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(`To: ${BRAND.supportEmail}\nSubject: ${subject}\n\n${body}`);
+      await navigator.clipboard.writeText(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {

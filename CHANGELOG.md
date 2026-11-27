@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **File recovery when a file fails:** every tool error now says what went wrong in plain words and lists the fixes that apply to its error code, such as repairing a damaged file, freeing memory or clearing storage.
+  - **Keeps your work:** fix links open in a new tab, and "Report this problem" opens a dialog on the same page, so the tool keeps its file and settings.
+  - **Private reports:** the report never includes the file or its name; browser details are optional and shown before sending. Nothing is sent from the page.
+  - **No wrong advice:** Chrome and Edge users are not told to switch to Chrome or Edge.
+  - **Tests:** unit tests cover every error code and that fix links point to real pages; the feedback e2e test checks the dialog, the file name and keyboard focus.
+
 ## 1.3.0 — 2026-11-18 · Guides for every tool, redesign, deployable
 
 ### Added
