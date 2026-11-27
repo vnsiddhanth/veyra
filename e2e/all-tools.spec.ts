@@ -30,6 +30,12 @@ async function load(page: Page, slug: string): Promise<void> {
     await page.locator('main input[type=file]').nth(1).setInputFiles(SRT);
     return;
   }
+  if (TOOLS.find((t) => t.slug === slug)?.category === 'image') {
+    const img = await makePng(page, 'teal');
+    await page.goto(`/tools/${slug}`);
+    await page.locator('main input[type=file]').first().setInputFiles(img);
+    return;
+  }
   if (slug === 'slideshow-maker' || slug === 'images-to-video') {
     const imgs = [await makePng(page, 'tomato'), await makePng(page, 'teal'), await makePng(page, 'gold')];
     await page.goto(`/tools/${slug}`);

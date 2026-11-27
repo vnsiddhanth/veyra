@@ -282,6 +282,42 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
     when: 'Adding up the length of several files.',
     steps: ['Drop one or more files.', 'Read each duration and the total.'],
   },
+  'compress-image': {
+    when: 'A photo is too big to email, upload or attach.',
+    steps: ['Drop an image on the page, or press Choose file.', 'Choose WebP or JPEG and move the Quality slider. 70–80% looks the same as the original for most photos.', 'To shrink it a lot, also pick a Largest side such as 1920 px.', 'Press Compress image.', 'When it says “output verified”, press Download. The image has been checked before you get it.'],
+    tips: ['The result card shows how much smaller the file is.', 'Photo location and camera details are removed when the image is saved.'],
+  },
+  'convert-image': {
+    when: 'A site or app needs a different image format.',
+    steps: ['Drop an image on the page, or press Choose file.', 'Pick Save as: JPEG, PNG or WebP.', 'Press Convert image.', 'When it says “output verified”, press Download. The image has been checked before you get it.'],
+    tips: ['JPEG has no transparency, so see-through areas become white.', 'iPhone HEIC photos can’t be opened in most browsers. Save them as JPEG on the phone first.'],
+  },
+  'resize-image': {
+    when: 'An image needs exact dimensions, or is far bigger than it needs to be.',
+    steps: ['Drop an image on the page, or press Choose file.', 'Pick a Quick size, or type a Width or Height. Keep proportions stops it stretching.', 'Press Resize image.', 'When it says “output verified”, press Download. The image has been checked before you get it.'],
+  },
+  'crop-image': {
+    when: 'You want to cut away the edges or make a square or portrait shape.',
+    steps: ['Drop an image on the page, or press Choose file.', 'Pick an Aspect such as 1:1 or 4:5, or drag a box over the picture.', 'Drag the box to move it, or its corners to resize it.', 'Press Crop image.', 'When it says “output verified”, press Download. The image has been checked before you get it.'],
+  },
+  'rotate-image': {
+    when: 'A photo is sideways, upside down or needs mirroring.',
+    steps: ['Drop an image on the page, or press Choose file.', 'Press Rotate left or Rotate right, or a Flip button, until the preview looks right.', 'Press Save image.', 'When it says “output verified”, press Download. The image has been checked before you get it.'],
+  },
+  'adjust-image': {
+    when: 'A photo is too dark, too flat or too dull.',
+    steps: ['Drop an image on the page, or press Choose file.', 'Move Brightness, Contrast and Saturation while watching the preview.', 'Press Save image.', 'When it says “output verified”, press Download. The image has been checked before you get it.'],
+    tips: ['Small changes look most natural. Saturation at −100 makes a black-and-white photo.'],
+  },
+  'add-text-to-image': {
+    when: 'You want a caption, title or quote on a picture.',
+    steps: ['Drop an image on the page, or press Choose file.', 'Type your text. Press Enter for a new line.', 'Set the size, colour and position.', 'Press Save image.', 'When it says “output verified”, press Download. The image has been checked before you get it.'],
+    tips: ['Shadow behind the text keeps it readable on busy photos.'],
+  },
+  'watermark-image': {
+    when: 'You want your name or copyright on photos you share.',
+    steps: ['Drop an image on the page, or press Choose file.', 'Type the watermark, then set its size, opacity and corner.', 'Press Save image.', 'When it says “output verified”, press Download. The image has been checked before you get it.'],
+  },
   'audio-metadata': {
     when: 'Checking an audio file’s format, sample rate, channels and tags.',
     steps: [DROP, 'Read the details.'],

@@ -2,7 +2,7 @@
  * Every standalone tool. `status` is honest: a tool is 'available' only when its processing
  * pipeline is implemented and verified. Planned tools have a page that says so and when.
  */
-export type ToolCategory = 'compress' | 'convert' | 'edit' | 'audio' | 'visual' | 'film' | 'subtitles' | 'utility';
+export type ToolCategory = 'compress' | 'convert' | 'edit' | 'audio' | 'visual' | 'film' | 'image' | 'subtitles' | 'utility';
 
 export type ToolStatus = 'available' | 'planned';
 
@@ -26,6 +26,7 @@ export type ToolEngine =
   | 'stabilize'
   | 'film'
   | 'guide'
+  | 'image'
   | 'none';
 
 export interface ToolDef {
@@ -56,6 +57,7 @@ export const CATEGORY_LABELS: Record<ToolCategory, string> = {
   audio: 'Audio',
   visual: 'Visual',
   film: 'Film',
+  image: 'Images',
   subtitles: 'Subtitles',
   utility: 'Inspect & utilities',
 };
@@ -151,6 +153,15 @@ export const TOOLS: ToolDef[] = [
   tool('add-end-credits', 'Add end credits', 'Roll cast and crew credits after or over the end of your video.', 'film', 9, 'film', ['credits', 'rolling credits', 'end titles'], { mode: 'credits', action: 'Add credits' }),
   tool('freeze-frame', 'Freeze frame', 'Hold any frame for a few seconds, then let the video carry on.', 'film', 9, 'film', ['still', 'hold frame', 'pause'], { mode: 'freeze', action: 'Freeze this frame' }),
   tool('video-color-scopes', 'Video color scopes', 'Check exposure and colour with a waveform, RGB parade, vectorscope and histogram.', 'film', 9, 'film', ['waveform', 'vectorscope', 'histogram', 'exposure', 'color grading'], { mode: 'scopes' }),
+  // Images
+  tool('compress-image', 'Compress image', 'Make photos and images smaller as JPEG or WebP, with a quality slider.', 'image', 10, 'image', ['reduce image size', 'jpeg', 'webp', 'photo'], { popular: true, mode: 'compress', action: 'Compress image' }),
+  tool('convert-image', 'Convert image', 'Convert between JPEG, PNG and WebP.', 'image', 10, 'image', ['png to jpg', 'jpg to png', 'webp', 'format'], { mode: 'convert', action: 'Convert image' }),
+  tool('resize-image', 'Resize image', 'Change an image to exact pixels or a percentage, keeping its proportions.', 'image', 10, 'image', ['scale', 'dimensions', 'smaller', 'photo'], { mode: 'resize', action: 'Resize image' }),
+  tool('crop-image', 'Crop image', 'Crop to any area or a preset shape like 1:1, 4:5 or 16:9.', 'image', 10, 'image', ['cut', 'square', 'instagram'], { mode: 'crop', action: 'Crop image' }),
+  tool('rotate-image', 'Rotate & flip image', 'Turn an image 90° or 180°, or mirror it.', 'image', 10, 'image', ['flip', 'mirror', 'sideways'], { mode: 'rotate', action: 'Save image' }),
+  tool('adjust-image', 'Adjust image colours', 'Change the brightness, contrast and saturation of a photo.', 'image', 10, 'image', ['brightness', 'contrast', 'saturation', 'photo'], { mode: 'adjust', action: 'Save image' }),
+  tool('add-text-to-image', 'Add text to image', 'Write a caption or title on a photo, with size, colour and position.', 'image', 10, 'image', ['caption', 'title', 'meme'], { mode: 'text', action: 'Save image' }),
+  tool('watermark-image', 'Watermark image', 'Put your name or copyright on a photo, see-through, in any corner.', 'image', 10, 'image', ['copyright', 'logo', 'protect'], { mode: 'watermark', action: 'Save image' }),
   // Subtitles
   tool('subtitle-editor', 'Subtitle editor', 'Edit SRT/VTT timing and text with a live preview.', 'subtitles', 6, 'subtitle-editor', ['srt', 'vtt', 'captions']),
   tool('add-subtitles', 'Add subtitles', 'Attach a soft (switchable) subtitle track to a video, without re-encoding.', 'subtitles', 6, 'soft-subtitles', ['captions']),

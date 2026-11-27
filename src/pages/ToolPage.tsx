@@ -28,6 +28,7 @@ const ENGINES: Partial<Record<ToolEngine, ComponentType<{ tool: ToolDef }>>> = {
   'soft-subtitles': named(() => import('@/tools/subtitles/SubtitleTools'), 'SoftSubtitlesTool'),
   stabilize: named(() => import('@/tools/compose/StabilizeTool') as unknown as Promise<Record<'StabilizeTool', ComponentType<{ tool: ToolDef }>>>, 'StabilizeTool'),
   film: named(() => import('@/tools/film/FilmTools') as Promise<Record<'FilmTool', ComponentType<{ tool: ToolDef }>>>, 'FilmTool'),
+  image: named(() => import('@/tools/image/ImageTool'), 'ImageTool'),
   silence: named(() => import('@/tools/compose/SilenceTool') as Promise<Record<'SilenceTool', ComponentType<{ tool: ToolDef }>>>, 'SilenceTool'),
 };
 import { NotFoundPage } from './NotFoundPage';

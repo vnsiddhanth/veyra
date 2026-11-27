@@ -120,7 +120,7 @@ Order matters: check people can finish a job and measure it before adding larger
 - [ ] **Usability test:** watch 5 people finish a real edit, and note where they stop.
 - [x] **File recovery:** next steps by error code, retry in place, report without losing the file. PRD: https://vnsiddhanth.github.io/veyra-file-recovery.html
 - [ ] **Anonymous export counter:** succeeded or failed only, no cookies and no file details. Update the privacy page first.
-- [ ] **Image tools, first release:** crop, resize, rotate, compress, convert (JPG/PNG/WebP), adjust colour, text and watermark. Single-image tools on the existing tool pages.
+- [x] **Image tools, first release:** crop, resize, rotate, compress, convert (JPG/PNG/WebP), adjust colour, text and watermark. Single-image tools on the existing tool pages.
 - [ ] **Automatic subtitles on the device:** check model size, speed on weak laptops, and accuracy on Indian accents and languages before committing.
 - [ ] **Social presets:** sizes and captions for Reels, Shorts and TikTok.
 - [ ] **Batch processing** for compress and convert, images and video.

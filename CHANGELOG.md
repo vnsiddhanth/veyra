@@ -3,6 +3,10 @@
 ## Unreleased
 
 ### Added
+- **Image tools (8):** compress, convert, resize, crop, rotate and flip, adjust colours, add text and watermark, in a new Images category.
+  - **Same promise as video:** images are processed on the device, every saved file is re-opened and checked (opens, format, size), and photo location and camera details are removed on save.
+  - **Careful defaults:** photos are turned upright from their camera orientation; transparent areas become white, not black, in JPEG; a format the browser can't write is refused rather than swapped for another.
+  - **Tests:** unit tests for sizes, crops, turns and colour; browser tests check exact output sizes, real file formats from the bytes, JPEG transparency and an unreadable HEIC file.
 - **File recovery when a file fails:** every tool error now says what went wrong in plain words and lists the fixes that apply to its error code, such as repairing a damaged file, freeing memory or clearing storage.
   - **Keeps your work:** fix links open in a new tab, and "Report this problem" opens a dialog on the same page, so the tool keeps its file and settings.
   - **Private reports:** the report never includes the file or its name; browser details are optional and shown before sending. Nothing is sent from the page.

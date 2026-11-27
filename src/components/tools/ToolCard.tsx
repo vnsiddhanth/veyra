@@ -10,6 +10,7 @@ export const CATEGORY_ICON: Record<ToolCategory, typeof IconFilm> = {
   audio: IconMusic,
   visual: IconImage,
   film: IconClapper,
+  image: IconImage,
   subtitles: IconCaptions,
   utility: IconSearch,
 };
