@@ -88,7 +88,7 @@ const inspect = (
 export const TOOLS: ToolDef[] = [
   // Compression
   tool('compress-video', 'Compress video', 'Shrink a video by quality, resolution or bitrate.', 'compress', 3, 'convert', ['smaller', 'reduce size'], { popular: true, mode: 'compress', action: 'Compress' }),
-  tool('batch-video', 'Batch compress & convert videos', 'Compress or convert many videos at once with the same settings, then download them all.', 'compress', 11, 'batch', ['bulk', 'many videos', 'multiple files', 'folder', 'zip'], { mode: 'video', action: 'Process' }),
+  tool('batch-video', 'Batch compress & convert videos', 'Compress or convert many videos at once with the same settings, then save them together.', 'compress', 11, 'batch', ['bulk', 'many videos', 'multiple files', 'folder', 'zip'], { mode: 'video', action: 'Process' }),
   tool('compress-to-size', 'Compress to target size', 'Fit a video under a file-size limit, e.g. 25 MB for chat apps.', 'compress', 3, 'convert', ['discord', 'email', 'limit'], { mode: 'compress-size', action: 'Compress' }),
   // Conversion
   tool('convert-video', 'Convert video', 'Convert between MP4, WebM, MOV and MKV, choosing codecs your browser supports.', 'convert', 3, 'convert', ['format', 'mkv to mp4'], { popular: true, mode: 'convert' }),
@@ -159,7 +159,7 @@ export const TOOLS: ToolDef[] = [
   tool('video-color-scopes', 'Video color scopes', 'Check exposure and colour with a waveform, RGB parade, vectorscope and histogram.', 'film', 9, 'film', ['waveform', 'vectorscope', 'histogram', 'exposure', 'color grading'], { mode: 'scopes' }),
   // Images
   tool('image-editor', 'Image editor', 'Edit photos in layers: remove backgrounds, mask, blend, adjust colours, add text and shapes.', 'image', 11, 'image-editor', ['layers', 'remove background', 'photo editor', 'mask', 'cutout', 'blend', 'png transparent'], { popular: true }),
-  tool('batch-image', 'Batch convert & resize images', 'Convert, compress or shrink many photos at once, then download them all as a ZIP.', 'image', 11, 'batch', ['bulk', 'many images', 'multiple photos', 'folder', 'zip'], { mode: 'image', action: 'Process' }),
+  tool('batch-image', 'Batch convert & resize images', 'Convert, compress or shrink many photos at once, then save them all as one ZIP.', 'image', 11, 'batch', ['bulk', 'many images', 'multiple photos', 'folder', 'zip'], { mode: 'image', action: 'Process' }),
   tool('compress-image', 'Compress image', 'Make photos and images smaller as JPEG or WebP, with a quality slider.', 'image', 10, 'image', ['reduce image size', 'jpeg', 'webp', 'photo'], { popular: true, mode: 'compress', action: 'Compress image' }),
   tool('convert-image', 'Convert image', 'Convert between JPEG, PNG and WebP.', 'image', 10, 'image', ['png to jpg', 'jpg to png', 'webp', 'format'], { mode: 'convert', action: 'Convert image' }),
   tool('resize-image', 'Resize image', 'Change an image to exact pixels or a percentage, keeping its proportions.', 'image', 10, 'image', ['scale', 'dimensions', 'smaller', 'photo'], { mode: 'resize', action: 'Resize image' }),

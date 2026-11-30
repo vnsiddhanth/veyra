@@ -3,9 +3,9 @@
  * real image format — plus failure isolation (a bad file doesn't stop the rest), name clashes and the ZIP.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { readStoredZip } from '../src/media-engine/encode/zip';
-import { fixture, inspectInNode } from './helpers';
+import { downloadFrom, drawnPng, fixture, inspectInNode } from './helpers';
 
 test.describe.configure({ timeout: 300_000 });
 
@@ -13,8 +13,10 @@ async function downloads(page: Page): Promise<{ name: string; path: string }[]> 
   const links = page.getByRole('list', { name: 'Files in this batch' }).getByRole('link', { name: 'Download' });
   const out: { name: string; path: string }[] = [];
   for (let i = 0; i < (await links.count()); i++) {
-    const [dl] = await Promise.all([page.waitForEvent('download'), links.nth(i).click()]);
-    out.push({ name: dl.suggestedFilename(), path: (await dl.path())! });
+    const { name, bytes } = await downloadFrom(page, links.nth(i));
+    const path = test.info().outputPath(`${i}-${name}`);
+    writeFileSync(path, bytes);
+    out.push({ name, path });
   }
   return out;
 }
@@ -85,10 +87,7 @@ test('batch video: convert to WebM without audio; retry runs only what is left',
 
 /** A PNG of the given size, drawn in the page. */
 async function png(page: Page, name: string, width: number, height: number, color: string) {
-  await page.setContent(`<body style="margin:0"><div style="width:${width}px;height:${height}px;background:${color}"></div></body>`);
-  await page.setViewportSize({ width: Math.max(width, 200), height: Math.max(height, 200) });
-  const buffer = await page.screenshot({ clip: { x: 0, y: 0, width, height } });
-  return { name, mimeType: 'image/png', buffer };
+  return drawnPng(page, name, width, height, [{ x: 0, y: 0, w: width, h: height, color }]);
 }
 
 const isJpeg = (b: Buffer) => b.subarray(0, 2).toString('hex') === 'ffd8';

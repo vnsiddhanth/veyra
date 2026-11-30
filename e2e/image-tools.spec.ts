@@ -4,14 +4,11 @@
  */
 import { expect, test, type Download, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { drawnPng } from './helpers';
 
 /** A 640×360 PNG; `transparent` leaves the right half see-through. */
 async function png(page: Page, transparent = false) {
-  await page.setContent(
-    `<body style="margin:0;background:transparent"><div style="width:640px;height:360px;background:${transparent ? 'linear-gradient(90deg,tomato 50%,transparent 50%)' : 'tomato'}"></div></body>`,
-  );
-  const buffer = await page.screenshot({ clip: { x: 0, y: 0, width: 640, height: 360 }, omitBackground: true });
-  return { name: 'photo.png', mimeType: 'image/png', buffer };
+  return drawnPng(page, 'photo.png', 640, 360, [{ x: 0, y: 0, w: transparent ? 320 : 640, h: 360, color: 'tomato' }]);
 }
 
 async function open(page: Page, slug: string, transparent = false) {
