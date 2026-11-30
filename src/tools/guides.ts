@@ -282,6 +282,11 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
     when: 'Adding up the length of several files.',
     steps: ['Drop one or more files.', 'Read each duration and the total.'],
   },
+  'image-editor': {
+    when: 'A photo needs more than one change: a new background, text over it, a logo, a colour fix, or several images combined.',
+    steps: ['Drop a photo (the canvas takes its size), or start with a blank canvas such as Instagram square.', 'Add more images, text or shapes as layers. Drag a layer on the canvas to move it; size, turn and flip it in the panel.', 'To cut out the subject, select the photo layer and press Remove background (People or Any subject). Tidy the edges with Erase and Restore.', 'Change opacity, blend mode and colours per layer. Undo and Redo work on every step (Ctrl+Z, Ctrl+Y).', 'Choose PNG (keeps transparency), JPEG or WebP and press Save.'],
+    tips: ['Remove background downloads its model once (26 MB for People, 224 MB for Any subject), then works offline. Your image never leaves the device.', 'Select a layer and press Delete to remove it. Duplicate makes a copy just above.', 'Export a cut-out as PNG to keep the transparent background.'],
+  },
   'auto-subtitles': {
     when: 'You want subtitles or a transcript without typing every line, and without uploading the video anywhere.',
     steps: ['Drop a video or audio file with speech.', 'Pick the spoken language (or leave it on Detect) and a model: Fast, Balanced or Accurate.', 'Press Make subtitles. The first time, the speech model downloads once; after that it works offline.', 'Read through the subtitles and click any line to correct it.', 'Download .srt or .vtt, or add them to the video as a subtitle track viewers can switch on and off.'],

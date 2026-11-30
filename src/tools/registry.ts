@@ -29,6 +29,7 @@ export type ToolEngine =
   | 'image'
   | 'batch'
   | 'auto-subtitles'
+  | 'image-editor'
   | 'none';
 
 export interface ToolDef {
@@ -157,6 +158,7 @@ export const TOOLS: ToolDef[] = [
   tool('freeze-frame', 'Freeze frame', 'Hold any frame for a few seconds, then let the video carry on.', 'film', 9, 'film', ['still', 'hold frame', 'pause'], { mode: 'freeze', action: 'Freeze this frame' }),
   tool('video-color-scopes', 'Video color scopes', 'Check exposure and colour with a waveform, RGB parade, vectorscope and histogram.', 'film', 9, 'film', ['waveform', 'vectorscope', 'histogram', 'exposure', 'color grading'], { mode: 'scopes' }),
   // Images
+  tool('image-editor', 'Image editor', 'Edit photos in layers: remove backgrounds, mask, blend, adjust colours, add text and shapes.', 'image', 11, 'image-editor', ['layers', 'remove background', 'photo editor', 'mask', 'cutout', 'blend', 'png transparent'], { popular: true }),
   tool('batch-image', 'Batch convert & resize images', 'Convert, compress or shrink many photos at once, then download them all as a ZIP.', 'image', 11, 'batch', ['bulk', 'many images', 'multiple photos', 'folder', 'zip'], { mode: 'image', action: 'Process' }),
   tool('compress-image', 'Compress image', 'Make photos and images smaller as JPEG or WebP, with a quality slider.', 'image', 10, 'image', ['reduce image size', 'jpeg', 'webp', 'photo'], { popular: true, mode: 'compress', action: 'Compress image' }),
   tool('convert-image', 'Convert image', 'Convert between JPEG, PNG and WebP.', 'image', 10, 'image', ['png to jpg', 'jpg to png', 'webp', 'format'], { mode: 'convert', action: 'Convert image' }),
