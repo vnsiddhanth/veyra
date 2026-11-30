@@ -89,6 +89,10 @@ for (const tool of TOOLS) {
     } else if (tool.slug === 'remove-overlay') {
       // A guide: overlays added in Veyra are removed in the editor, where the original is kept.
       await expect(page.getByRole('heading', { name: /remove an overlay you added in Veyra/i })).toBeVisible();
+    } else if (tool.slug === 'auto-subtitles') {
+      // Running it downloads a speech model; e2e/auto-subtitles.spec.ts does that with real speech. Here: it opens the file and asks first.
+      await expect(page.getByRole('note').filter({ hasText: 'One-time download' })).toBeVisible({ timeout: 30_000 });
+      await expect(page.locator('[data-run]')).toBeEnabled();
     } else if (tool.slug === 'remove-silence') {
       // The fixture has continuous sound, so the honest result is "nothing to remove".
       await expect(page.getByText('No silence found with these settings.')).toBeVisible({ timeout: 30_000 });
