@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { llmsTxt, pageInfo, publicPaths, staticBody } from './src/seo/site.ts';
+import { buildVersion, precacheList, serviceWorkerSource } from './src/pwa/service-worker.ts';
 
 // Cross-origin isolation is required for SharedArrayBuffer (multi-threaded WASM fallback).
 // Everything we load is same-origin, so `require-corp` costs nothing.
@@ -91,8 +92,24 @@ function seoPlugin(): Plugin {
   };
 }
 
+/** Offline app: after every other file is written, list them all in dist/sw.js (see src/pwa/service-worker.ts). */
+function pwaPlugin(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'veyra-pwa',
+    apply: 'build',
+    configResolved(c) {
+      outDir = c.build.outDir;
+    },
+    closeBundle() {
+      const files = precacheList(outDir);
+      writeFileSync(`${outDir}/sw.js`, serviceWorkerSource(buildVersion(outDir, files), files));
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), cspPlugin, seoPlugin()],
+  plugins: [react(), tailwindcss(), cspPlugin, seoPlugin(), pwaPlugin()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
