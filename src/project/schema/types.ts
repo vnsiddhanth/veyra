@@ -34,6 +34,17 @@ export interface Asset {
   subtitles: SubtitleCue[] | null;
   folderId: string | null;
   addedAt: number;
+  /** Words recognised in the asset's speech (on the device), for text-based editing. Seconds in source time. */
+  transcript?: Transcript | null;
+}
+
+export interface Transcript {
+  /** Model that made it (e.g. "base"). */
+  model: string;
+  /** Whisper language code, or null when detected automatically. */
+  language: string | null;
+  words: { text: string; start: number; end: number }[];
+  createdAt: number;
 }
 
 export type TrackKind = 'video' | 'audio' | 'text' | 'overlay';
