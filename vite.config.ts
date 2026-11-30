@@ -26,7 +26,8 @@ const CSP = [
   "img-src 'self' blob: data:",
   "media-src 'self' blob:",
   "font-src 'self'",
-  "connect-src 'self' blob: https://cloudflareinsights.com",
+  // The anonymous export counter (src/telemetry/count.ts) posts to this site's Worker.
+  "connect-src 'self' blob: https://cloudflareinsights.com https://veyra.siddhanth-n-vishnubhotla.workers.dev",
   "object-src 'none'",
   "base-uri 'self'",
 ].join('; ');

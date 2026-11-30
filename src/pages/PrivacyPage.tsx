@@ -4,9 +4,15 @@ import { DB_NAME, resetDbForTests } from '@/storage/idb';
 import { StorageManager } from '@/components/StorageManager';
 import { setPageMeta } from '@/utils/meta';
 import { pageInfo } from '@/seo/site';
+import { countingAllowed, setCounting } from '@/telemetry/count';
 
 export default function PrivacyPage() {
   const [cleared, setCleared] = useState<string | null>(null);
+  const [counting, setCountingState] = useState(() => countingAllowed());
+  const browserSaysNo = (() => {
+    const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
+    return !!nav.globalPrivacyControl || nav.doNotTrack === '1';
+  })();
   useEffect(() => {
     return setPageMeta(pageInfo('/privacy')!.title, pageInfo('/privacy')!.description);
   }, []);
@@ -23,11 +29,14 @@ export default function PrivacyPage() {
       });
       const root = await navigator.storage?.getDirectory?.();
       if (root) for await (const name of (root as unknown as { keys(): AsyncIterable<string> }).keys()) await root.removeEntry(name, { recursive: true });
+      const keepCounting = countingAllowed();
       try {
         localStorage.clear();
       } catch {
         /* ignore */
       }
+      // Clearing data must not quietly turn the export counter back on.
+      setCounting(keepCounting);
       setCleared('All local data for this site has been deleted.');
     } catch (e) {
       setCleared(`Could not clear everything: ${e instanceof Error ? e.message : String(e)}`);
@@ -66,10 +75,45 @@ export default function PrivacyPage() {
           that linked here, and your browser and country. Never your files or what you edit.
         </li>
         <li>
-          The production Content Security Policy only lets the page talk to this site and that visit counter, so your media cannot be
-          sent anywhere else.
+          The production Content Security Policy only lets the page talk to this site, that visit counter and the export counter below, so
+          your media cannot be sent anywhere else.
         </li>
       </ul>
+      <h2 id="export-counter" className="pt-2 text-lg font-semibold text-fg">
+        The export counter
+      </h2>
+      <p>
+        To find tools that fail for people, each finished export sends one tiny message to this site: <strong className="text-fg">which tool</strong>{' '}
+        (or the editor), <strong className="text-fg">whether it worked</strong>, and if it didn’t, the{' '}
+        <strong className="text-fg">kind of error</strong> (for example “unsupported codec”). Our server adds 1 to that day’s total and keeps
+        nothing else.
+      </p>
+      <ul className="list-disc space-y-1 pl-5">
+        <li>Never sent: your file, its name, size, length or format, what you edited, or anything typed on the page.</li>
+        <li>Never stored: your IP address, browser, device, a cookie or any ID. Totals are per day, so there is no record of when you exported.</li>
+        <li>It is off when your browser sends Global Privacy Control or Do Not Track, and you can switch it off here.</li>
+      </ul>
+      <div className="rounded-lg border border-line bg-surface p-4 text-sm">
+        {browserSaysNo ? (
+          <p className="text-fg">Your browser asks sites not to track you, so this browser never sends export counts.</p>
+        ) : (
+          <label className="flex items-start gap-3 text-fg">
+            <input
+              type="checkbox"
+              className="mt-1 accent-[var(--c-accent)]"
+              checked={counting}
+              onChange={(e) => {
+                setCounting(e.target.checked);
+                setCountingState(e.target.checked);
+              }}
+            />
+            <span>
+              Count my exports anonymously
+              <span className="block text-xs text-muted">{counting ? 'On. Turn it off and nothing is sent from this browser.' : 'Off. Nothing is sent from this browser.'}</span>
+            </span>
+          </label>
+        )}
+      </div>
       <h2 className="pt-2 text-lg font-semibold text-fg">Optional features in the future</h2>
       <p>
         Some planned features, such as local speech-to-text, need a large model file downloaded once. Before any download we will say what it is,

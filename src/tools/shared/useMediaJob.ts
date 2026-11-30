@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Job } from '@/media-engine';
 import { MediaError } from '@/media-engine';
+import { countExport } from '@/telemetry/count';
 
 export type JobState<T> =
   | { status: 'idle' }
@@ -43,11 +44,14 @@ export function useMediaJob<T>(onDispose?: (result: T) => void) {
           }
           resultRef.current = result;
           setState({ status: 'done', result });
+          // Only finished files count as exports (not analysis passes such as shake detection).
+          if (result && typeof result === 'object' && ('file' in result || 'blob' in result)) countExport('ok');
         },
         (e: unknown) => {
           if (jobRef.current !== job) return;
           const error = MediaError.from(e);
           setState(error.code === 'cancelled' ? { status: 'cancelled' } : { status: 'error', error });
+          if (error.code !== 'cancelled') countExport('failed', error.code);
         },
       );
     },

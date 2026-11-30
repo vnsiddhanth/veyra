@@ -23,6 +23,7 @@ import {
   type ImageSettings,
 } from './image-ops';
 import { decodeImage, encodeImage, renderImage, validateImage, type Check } from './image-render';
+import { countExport } from '@/telemetry/count';
 
 type Source = { file: File; url: string; bmp: ImageBitmap } | null;
 type Result = { file: File; width: number; height: number; checks: Check[]; elapsedMs: number };
@@ -148,8 +149,11 @@ export function ImageTool({ tool }: { tool: ToolDef }) {
       if (!checks.every((c) => c.ok)) throw new MediaError('validation-failed', 'The saved image didn’t pass our checks.', checks.filter((c) => !c.ok).map((c) => `${c.name}: ${c.detail}`).join('; '));
       const name = outputName(source.file.name, SUFFIX[mode] ?? 'edited', s.format);
       setResult({ file: new File([blob], name, { type: blob.type }), width: out.width, height: out.height, checks, elapsedMs: performance.now() - t0 });
+      countExport('ok');
     } catch (e) {
-      setError(MediaError.from(e));
+      const err = MediaError.from(e);
+      setError(err);
+      countExport('failed', err.code);
     } finally {
       setRunning(false);
     }

@@ -17,6 +17,7 @@ import { CheckField, Panel, RangeField, SelectField } from '../shared/controls';
 import { baseName, IMAGE_ACCEPT, useObjectUrl, VIDEO_ACCEPT } from '../shared/ToolParts';
 import { DEFAULT_SETTINGS, fitInside, FORMAT_LABEL, outputName, type ImageFormat } from '../image/image-ops';
 import { decodeImage, encodeImage, renderImage, validateImage } from '../image/image-render';
+import { countExport } from '@/telemetry/count';
 import { addToQueue, batchProgress, MAX_BATCH_FILES, summarize, uniqueNames, zipProblem, type BatchItem } from './batch-plan';
 
 type Kind = 'video' | 'image';
@@ -148,9 +149,11 @@ export function BatchTool({ tool }: { tool: ToolDef }) {
       try {
         const result = kind === 'video' ? await processVideo(it) : await processImage(it);
         patch(it.id, { status: 'done', progress: 1, result });
+        countExport('ok');
       } catch (e) {
         const err = MediaError.from(e);
         patch(it.id, err.code === 'cancelled' ? { status: 'waiting', progress: 0 } : { status: 'failed', progress: 0, error: err.message });
+        if (err.code !== 'cancelled') countExport('failed', err.code);
       }
     }
     setRunning(false);

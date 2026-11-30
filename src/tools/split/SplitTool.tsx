@@ -10,6 +10,7 @@ import { ChoiceGroup, NumberField, Panel, TextField } from '../shared/controls';
 import { baseName, ErrorBox, SourceGate, SourceHeader, useObjectUrl, VIDEO_ACCEPT } from '../shared/ToolParts';
 import { Progress } from '@/components/ui/primitives';
 import { useSource } from '../shared/useSource';
+import { countExport } from '@/telemetry/count';
 
 export function splitPoints(duration: number, mode: 'every' | 'parts' | 'at', every: number, parts: number, at: string): number[] {
   let cuts: number[] = [];
@@ -81,10 +82,14 @@ export function SplitTool() {
         out.push(await job.result);
       }
       setResults(out);
+      countExport('ok');
     } catch (e) {
       release(out);
       const err = MediaError.from(e);
-      if (err.code !== 'cancelled') setError(err);
+      if (err.code !== 'cancelled') {
+        setError(err);
+        countExport('failed', err.code);
+      }
     } finally {
       setRunning(null);
       current.current = null;
