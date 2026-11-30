@@ -2,9 +2,8 @@
  * Image tools with exact results: output size, real file format (from the file's own bytes) and
  * that photos with transparency become white, not black, as JPEG.
  */
-import { expect, test, type Download, type Page } from '@playwright/test';
-import { readFileSync } from 'node:fs';
-import { drawnPng } from './helpers';
+import { expect, test, type Page } from '@playwright/test';
+import { downloadFrom, drawnPng } from './helpers';
 
 /** A 640×360 PNG; `transparent` leaves the right half see-through. */
 async function png(page: Page, transparent = false) {
@@ -18,11 +17,12 @@ async function open(page: Page, slug: string, transparent = false) {
   await expect(page.getByRole('img', { name: 'Preview of the result' }).or(page.getByRole('img', { name: 'Crop preview' }))).toBeVisible({ timeout: 20_000 });
 }
 
-async function save(page: Page): Promise<{ download: Download; bytes: Buffer }> {
+/** Save and download. Firefox shows JPEG and WebP results instead of downloading them, so the file is read from the link there. */
+async function save(page: Page): Promise<{ download: { suggestedFilename(): string }; bytes: Buffer }> {
   await page.locator('[data-run]').click();
   await expect(page.getByText('Done · output verified', { exact: true })).toBeVisible({ timeout: 30_000 });
-  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Download' }).click()]);
-  return { download, bytes: readFileSync((await download.path())!) };
+  const { name, bytes } = await downloadFrom(page, page.getByRole('link', { name: 'Download', exact: true }));
+  return { download: { suggestedFilename: () => name }, bytes };
 }
 
 const isPng = (b: Buffer) => b.subarray(0, 4).toString('hex') === '89504e47';
@@ -79,7 +79,8 @@ test('convert to JPEG makes see-through areas white, not black', async ({ page }
   expect(download.suggestedFilename()).toBe('photo-converted.jpg');
   expect(isJpeg(bytes)).toBe(true);
   const rightHalf = await page.evaluate(async (b64) => {
-    const bmp = await createImageBitmap(await (await fetch(`data:image/jpeg;base64,${b64}`)).blob());
+    const raw = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
+    const bmp = await createImageBitmap(new Blob([raw], { type: 'image/jpeg' }));
     const c = new OffscreenCanvas(bmp.width, bmp.height);
     const ctx = c.getContext('2d')!;
     ctx.drawImage(bmp, 0, 0);
