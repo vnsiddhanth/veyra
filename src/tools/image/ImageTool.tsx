@@ -120,22 +120,23 @@ export function ImageTool({ tool }: { tool: ToolDef }) {
   };
 
   // Live preview, drawn small so it stays fast on large photos.
+  const previewScale = Math.min(1, 900 / Math.max(out.width || 1, out.height || 1));
+  const previewSize = { width: Math.max(1, Math.round(out.width * previewScale)), height: Math.max(1, Math.round(out.height * previewScale)) };
   useEffect(() => {
     if (!source || problem || !preview.current) return;
     const id = setTimeout(() => {
       try {
-        const scale = Math.min(1, 900 / Math.max(out.width, out.height));
-        const c = renderImage(source.bmp, s, scale);
+        const c = renderImage(source.bmp, s, previewScale);
         const el = preview.current!;
-        el.width = c.width;
-        el.height = c.height;
-        el.getContext('2d')!.drawImage(c as CanvasImageSource, 0, 0);
+        const g = el.getContext('2d')!;
+        g.clearRect(0, 0, el.width, el.height);
+        g.drawImage(c as CanvasImageSource, 0, 0, el.width, el.height);
       } catch {
         /* shown when the person presses the button */
       }
     }, 80);
     return () => clearTimeout(id);
-  }, [source, s, problem, out.width, out.height]);
+  }, [source, s, problem, out.width, out.height, previewScale]);
 
   const run = async () => {
     if (!source) return;
@@ -196,7 +197,8 @@ export function ImageTool({ tool }: { tool: ToolDef }) {
         <CropSelector src={source.url} info={{ width: W, height: H }} value={s.crop} onChange={(crop) => set({ crop, resize: null })} image />
       ) : (
         <div className="flex justify-center rounded-lg border border-line bg-[repeating-conic-gradient(var(--c-surface-2)_0_25%,transparent_0_50%)] bg-[length:16px_16px] p-3">
-          <canvas ref={preview} className="max-h-[420px] max-w-full" role="img" aria-label="Preview of the result" />
+          {/* Sized to the result before the preview is drawn, so drawing never moves the page (or the Save button under the pointer). */}
+          <canvas ref={preview} width={previewSize.width} height={previewSize.height} className="max-h-[420px] max-w-full" role="img" aria-label="Preview of the result" />
         </div>
       )}
 
