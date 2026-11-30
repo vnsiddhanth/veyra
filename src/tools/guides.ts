@@ -282,6 +282,16 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
     when: 'Adding up the length of several files.',
     steps: ['Drop one or more files.', 'Read each duration and the total.'],
   },
+  'batch-video': {
+    when: 'You have a folder of videos to shrink or convert, and doing them one by one would take all day.',
+    steps: ['Drop all the videos on the page, or press Choose files. Up to 200 at a time.', 'Choose Compress or Convert, then the compression, maximum resolution and output format.', 'Press Process. Files are done one after another, and each one is checked before it is marked Done.', 'Download each file, or press Bundle all into a ZIP to get them in one download.'],
+    tips: ['A file that fails doesn’t stop the rest. Its reason is shown next to it; press Process again to retry the ones that failed.', 'Stop after this file finishes the current video and leaves the rest waiting.', 'Very large batches can’t be bundled into one ZIP in the browser; download those files one by one.'],
+  },
+  'batch-image': {
+    when: 'You need many photos smaller, in another format, or under a size limit, all with the same settings.',
+    steps: ['Drop all the images on the page, or press Choose files. Up to 200 at a time.', 'Pick Save as (JPEG, PNG or WebP), the quality and a largest side.', 'Press Process. Each image is saved and checked in turn.', 'Download them one by one, or press Bundle all into a ZIP.'],
+    tips: ['Images already smaller than the largest side are left at their size.', 'Photo location and camera details are removed when each image is saved.'],
+  },
   'compress-image': {
     when: 'A photo is too big to email, upload or attach.',
     steps: ['Drop an image on the page, or press Choose file.', 'Choose WebP or JPEG and move the Quality slider. 70–80% looks the same as the original for most photos.', 'To shrink it a lot, also pick a Largest side such as 1920 px.', 'Press Compress image.', 'When it says “output verified”, press Download. The image has been checked before you get it.'],
