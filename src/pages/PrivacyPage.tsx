@@ -75,8 +75,8 @@ export default function PrivacyPage() {
           that linked here, and your browser and country. Never your files or what you edit.
         </li>
         <li>
-          The production Content Security Policy only lets the page talk to this site, that visit counter and the export counter below, so
-          your media cannot be sent anywhere else.
+          The production Content Security Policy only lets the page talk to this site, that visit counter, the export counter below and the
+          two AI download sites, so your media cannot be sent anywhere else.
         </li>
       </ul>
       <h2 id="export-counter" className="pt-2 text-lg font-semibold text-fg">
@@ -114,10 +114,13 @@ export default function PrivacyPage() {
           </label>
         )}
       </div>
-      <h2 className="pt-2 text-lg font-semibold text-fg">Optional features in the future</h2>
+      <h2 className="pt-2 text-lg font-semibold text-fg">On-device AI downloads</h2>
       <p>
-        Some planned features, such as local speech-to-text, need a large model file downloaded once. Before any download we will say what it is,
-        how big it is and where it comes from, and ask first. Media will still never be sent anywhere.
+        Automatic subtitles, transcripts in the editor and background removal in the image editor run an AI model inside your browser. The first
+        time, the page says what it needs, how big it is and where it comes from, and downloads only after you press the button: the model from{' '}
+        <strong className="text-fg">huggingface.co</strong> and the AI engine from <strong className="text-fg">cdn.jsdelivr.net</strong>. Those
+        sites see an ordinary download request, like any web page loading a file. Both files are kept in this browser, so later runs need no
+        connection. Your video, audio and images are never sent anywhere; the model comes to your file, not the other way round.
       </p>
       <div className="rounded-lg border border-line bg-surface p-4">
         <h2 className="text-base font-semibold text-fg">Delete local data</h2>

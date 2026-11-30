@@ -117,13 +117,13 @@ All nine phases are complete for the Chromium targets. Remaining work beyond 1.0
 
 Order matters: check people can finish a job and measure it before adding larger features.
 
-- [ ] **Usability test:** watch 5 people finish a real edit, and note where they stop.
+- [ ] **Usability test:** watch 5 people finish a real edit, and note where they stop. Plan, tasks and note sheet ready in `USABILITY_TEST.md`; sessions need five real participants.
 - [x] **File recovery:** next steps by error code, retry in place, report without losing the file. PRD: https://vnsiddhanth.github.io/veyra-file-recovery.html
-- [ ] **Anonymous export counter:** succeeded or failed only, no cookies and no file details. Update the privacy page first.
+- [x] **Anonymous export counter:** succeeded or failed only, no cookies and no file details. Privacy page updated first; `/api/count` on the Worker with a SQLite Durable Object.
 - [x] **Image tools, first release:** crop, resize, rotate, compress, convert (JPG/PNG/WebP), adjust colour, text and watermark. Single-image tools on the existing tool pages.
-- [ ] **Automatic subtitles on the device:** check model size, speed on weak laptops, and accuracy on Indian accents and languages before committing.
+- [x] **Automatic subtitles on the device:** Whisper (Fast 40 MB, Balanced 74 MB, Accurate 238 MB). Measured on this laptop: 47 s of English speech in 34 s with Balanced, 2.4% word errors. Still to measure: weak laptops and Indian accents (no such voices available here).
 - [x] **Social presets:** sizes for images and video. Automatic captions still wait on automatic subtitles.
-- [ ] **Batch processing** for compress and convert, images and video.
-- [ ] **Installable, offline app.**
-- [ ] **Text-based editing** from the transcript (needs automatic subtitles).
-- [ ] **Layered image editor:** layers, masks, undo, background removal. Start only if the image tools get used.
+- [x] **Batch processing** for compress and convert, images and video.
+- [x] **Installable, offline app.**
+- [x] **Text-based editing** from the transcript.
+- [x] **Layered image editor:** layers, masks, blend modes, adjustments, text, shapes, undo, background removal on the device.

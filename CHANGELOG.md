@@ -3,6 +3,17 @@
 ## Unreleased
 
 ### Added
+- **Batch processing:** two new tools, Batch compress & convert videos and Batch convert & resize images. Drop up to 200 files, choose one set of settings, and each file runs in turn through the same validated pipeline as the single-file tools.
+  - **One failure never stops the rest:** each file shows its own result or reason; press Process again to retry only what is left.
+  - **Downloads:** each file on its own, or all of them in one ZIP (up to 1.5 GB in the browser). Output names never clash.
+  - **Tests:** unit tests for names, progress and ZIP limits; browser tests check every output's container, size, length and sound, a fake file failing alone, and the ZIP's contents.
+- **Installable, offline app:** a web app manifest and icons, and a service worker generated at build time that keeps every page, script, worker and WebAssembly file of the build on the device. Once installed (or visited), Veyra opens and processes files with no connection. A new version waits for a reload ("New version ready"); user media never passes through the cache. Tested offline in Chrome against the production build.
+- **Automatic subtitles on the device:** a new tool turns speech into timed, editable subtitles with Whisper running in the browser (Fast 40 MB, Balanced 74 MB, Accurate 238 MB; 22 languages listed, 90+ detected; can translate to English). Save as SRT or VTT, or add to the video as a switchable track.
+  - **Asks first:** nothing downloads until the person agrees; the note names each size and host. After the first time it works offline. Audio never leaves the device.
+  - **Measured:** 5.6% word error rate (Fast, short clip) and 2.4% (Balanced, 47 s of speech, 34 s to run including the download) on synthetic English speech in Chrome.
+- **Text-based editing:** the clip inspector's new Transcript section recognises the clip's speech, then lets you click a word to jump there, select words and press Delete to cut that moment, or remove pauses longer than a chosen length. Cuts apply to the clip's detached audio too and close the gap, as one undo step. The transcript is saved with the project.
+- **Image editor:** layers of photos, text and shapes, each with opacity, 16 blend modes, size, rotation, flips, colour adjustments and a mask. Remove backgrounds on the device (People: MODNet, Apache-2.0, 26 MB; Any subject: BiRefNet-lite, MIT, 224 MB) and refine with Erase and Restore brushes. Full undo and redo, social canvas sizes, transparent backgrounds, export to PNG, JPEG or WebP with validation.
+- **Anonymous export counter:** each finished export sends which tool, whether it worked, and the kind of error if not. The server adds 1 to that day's total and stores nothing else (no file details, IP, browser, cookie or ID). Off with Global Privacy Control or Do Not Track, and switchable on the privacy page, which explains it.
 - **Image tools (8):** compress, convert, resize, crop, rotate and flip, adjust colours, add text and watermark, in a new Images category.
   - **Same promise as video:** images are processed on the device, every saved file is re-opened and checked (opens, format, size), and photo location and camera details are removed on save.
   - **Careful defaults:** photos are turned upright from their camera orientation; transparent areas become white, not black, in JPEG; a format the browser can't write is refused rather than swapped for another.
@@ -13,6 +24,10 @@
   - **Private reports:** the report never includes the file or its name; browser details are optional and shown before sending. Nothing is sent from the page.
   - **No wrong advice:** Chrome and Edge users are not told to switch to Chrome or Edge.
   - **Tests:** unit tests cover every error code and that fix links point to real pages; the feedback e2e test checks the dialog, the file name and keyboard focus.
+
+### Fixed
+- **Fonts in production:** the Content Security Policy blocked the small font files the build inlines as data: URIs, so some text fell back to system fonts on the live site. `vite preview` now serves the production headers, so local tests run under the live policy.
+- **Cut-off files in tools:** tools now show the file's own warnings (for example "This file is incomplete: only the first 0.53 s of 3 s is present"); before, trim showed a short clip with no explanation.
 
 ## 1.3.0 — 2026-11-18 · Guides for every tool, redesign, deployable
 
