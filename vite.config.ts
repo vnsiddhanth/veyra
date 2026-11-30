@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { llmsTxt, pageInfo, publicPaths, staticBody } from './src/seo/site.ts';
+import { buildVersion, precacheList, serviceWorkerSource } from './src/pwa/service-worker.ts';
 
 // Cross-origin isolation is required for SharedArrayBuffer (multi-threaded WASM fallback).
 // Everything we load is same-origin, so `require-corp` costs nothing.
@@ -24,8 +25,11 @@ const CSP = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data:",
   "media-src 'self' blob:",
-  "font-src 'self'",
-  "connect-src 'self' blob: https://cloudflareinsights.com",
+  // Small font files are inlined by the build as data: URIs.
+  "font-src 'self' data:",
+  // The anonymous export counter (src/telemetry/count.ts) posts to this site's Worker.
+  // Automatic subtitles download a speech model (Hugging Face) and its engine (jsDelivr) once, after the person agrees.
+  "connect-src 'self' blob: https://cloudflareinsights.com https://veyra.siddhanth-n-vishnubhotla.workers.dev https://huggingface.co https://*.huggingface.co https://*.hf.co https://cdn.jsdelivr.net",
   "object-src 'none'",
   "base-uri 'self'",
 ].join('; ');
@@ -91,13 +95,62 @@ function seoPlugin(): Plugin {
   };
 }
 
+/** Headers that public/_headers gives every page in production. */
+function productionHeaders(): Record<string, string> {
+  const out: Record<string, string> = {};
+  const lines = readFileSync('public/_headers', 'utf8').split(/\r?\n/);
+  let inAll = false;
+  for (const line of lines) {
+    if (/^\S/.test(line)) inAll = line.trim() === '/*';
+    else if (inAll && line.includes(':')) {
+      const i = line.indexOf(':');
+      out[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+    }
+  }
+  return out;
+}
+
+/**
+ * ONNX Runtime's WebAssembly binary (27 MB) is over the host's 25 MB per-file limit, and the speech
+ * worker loads it from jsDelivr instead (src/transcribe/transcribe.worker.ts), so leave it out of the build.
+ */
+function dropOversizedWasm(): Plugin {
+  return {
+    name: 'veyra-drop-oversized-wasm',
+    apply: 'build',
+    generateBundle(_, bundle) {
+      for (const [name, file] of Object.entries(bundle))
+        if (name.endsWith('.wasm') && file.type === 'asset' && typeof file.source !== 'string' && file.source.byteLength > 24 * 1024 * 1024) delete bundle[name];
+    },
+  };
+}
+
+/** Offline app: after every other file is written, list them all in dist/sw.js (see src/pwa/service-worker.ts). */
+function pwaPlugin(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'veyra-pwa',
+    apply: 'build',
+    configResolved(c) {
+      outDir = c.build.outDir;
+    },
+    closeBundle() {
+      const files = precacheList(outDir);
+      writeFileSync(`${outDir}/sw.js`, serviceWorkerSource(buildVersion(outDir, files), files));
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), cspPlugin, seoPlugin()],
+  plugins: [react(), tailwindcss(), cspPlugin, seoPlugin(), dropOversizedWasm(), pwaPlugin()],
+  define: { __ORT_VERSION__: JSON.stringify(JSON.parse(readFileSync('node_modules/onnxruntime-web/package.json', 'utf8')).version) },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   server: { headers: isolationHeaders },
-  preview: { headers: isolationHeaders },
+  // The preview serves the build with the production security headers from public/_headers, so local
+  // tests see the same Content Security Policy as the live site (including inside workers).
+  preview: { headers: { ...isolationHeaders, ...productionHeaders() } },
   worker: { format: 'es' },
   // Pre-bundle media deps so the dev server never reloads the page mid-session when a worker first imports them.
   optimizeDeps: { include: ['mediabunny', 'gifenc', '@mediabunny/mp3-encoder'] },

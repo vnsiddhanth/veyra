@@ -7,6 +7,10 @@ import type { ImportEntry } from '@/state/media-actions';
 import { formatBytes, formatDuration } from '@/utils/format';
 import { cn } from '@/utils/id';
 import type { JobState } from './useMediaJob';
+import { ReportDialog } from '@/components/ReportDialog';
+import { findTool } from '@/tools/registry';
+import { stripFileName } from '@/utils/report';
+import { isChromium, recoveryFor } from './recovery';
 
 /** Large single-file drop zone shown before a file is chosen. */
 export function SourceDrop({ onFile, accept, label = 'Drop a video here', hint }: { onFile(file: File): void; accept: string; label?: string; hint?: ReactNode }) {
@@ -33,26 +37,62 @@ export function SourceDrop({ onFile, accept, label = 'Drop a video here', hint }
   );
 }
 
-/** Link to the Report a problem page, prefilled with this tool and the error. */
-function reportUrl(message: string, detail?: string): string {
-  const slug = /^\/tools\/([a-z0-9-]+)/.exec(window.location.pathname)?.[1] ?? (window.location.pathname.startsWith('/editor') ? 'editor' : 'general');
-  const error = detail ? `${message} (${detail})` : message;
-  return `/feedback?type=bug&tool=${slug}&error=${encodeURIComponent(error.slice(0, 500))}`;
+/** Where the error happened, as a label for the report: the tool's title, the editor or the site. */
+function reportWhere(): string {
+  const slug = /^\/tools\/([a-z0-9-]+)/.exec(window.location.pathname)?.[1];
+  if (slug) return findTool(slug)?.title ?? slug;
+  return window.location.pathname.startsWith('/editor') ? 'Editor' : 'General';
 }
 
-export function ErrorBox({ error, children }: { error: MediaError | string; children?: ReactNode }) {
+/**
+ * An error with a plain explanation, the fixes that apply to it, and a way to report it without
+ * leaving the page. Fix links open in a new tab, so the tool keeps its file and settings.
+ */
+export function ErrorBox({ error, children, fileName }: { error: MediaError | string; children?: ReactNode; fileName?: string }) {
+  const [reporting, setReporting] = useState(false);
   const message = typeof error === 'string' ? error : error.message;
   const detail = typeof error === 'string' ? undefined : error.detail;
+  const recovery = typeof error === 'string' ? null : recoveryFor(error.code, isChromium(navigator.userAgent));
+  const reportError = stripFileName(detail ? `${message} (${detail})` : message, fileName).slice(0, 500);
   return (
     <div role="alert" className="flex items-start gap-2 rounded-md border border-danger/40 bg-danger/10 p-3 text-sm text-danger">
       <IconAlert className="mt-0.5 shrink-0" />
-      <div className="min-w-0 space-y-1">
+      <div className="min-w-0 flex-1 space-y-2">
+        {recovery && <p className="font-semibold">{recovery.title}</p>}
         <p>{message}</p>
-        {detail && <p className="break-words font-mono text-xs opacity-80">{detail}</p>}
+        {recovery && recovery.fixes.length > 0 && (
+          <div className="space-y-1.5 text-fg">
+            <p className="text-xs font-medium text-danger">Ways to fix it</p>
+            <ul className="space-y-1.5">
+              {recovery.fixes.map((f) => (
+                <li key={f.label} className="rounded-md border border-line bg-surface px-3 py-2">
+                  {f.href ? (
+                    <a href={f.href} target="_blank" rel="noopener" className="font-medium text-accent underline-offset-2 hover:underline">
+                      {f.label}
+                      <span className="sr-only"> (opens in a new tab)</span> ↗
+                    </a>
+                  ) : (
+                    <span className="font-medium">{f.label}</span>
+                  )}
+                  <span className="block text-xs text-muted">{f.hint}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {detail && (
+          <details className="text-xs">
+            <summary className="cursor-pointer opacity-80">Technical detail</summary>
+            <p className="mt-1 break-words font-mono opacity-80">{detail}</p>
+          </details>
+        )}
         {children}
-        <a href={reportUrl(message, detail)} className="inline-block text-xs font-medium underline underline-offset-2 hover:opacity-80">
-          Report this problem
-        </a>
+        <div>
+          <button type="button" onClick={() => setReporting(true)} className="text-xs font-medium underline underline-offset-2 hover:opacity-80">
+            Report this problem
+          </button>
+        </div>
+        {reporting && <ReportDialog where={reportWhere()} error={reportError} onClose={() => setReporting(false)} />}
       </div>
     </div>
   );
@@ -299,7 +339,7 @@ export function SourceGate({
   if (source.status === 'probing') return <p className="rounded-lg border border-line bg-surface p-6 text-sm text-muted">Reading {source.file.name}…</p>;
   if (source.status === 'error')
     return (
-      <ErrorBox error={source.error}>
+      <ErrorBox error={source.error} fileName={source.file.name}>
         <Button size="sm" className="mt-2" onClick={clear}>
           Choose another file
         </Button>

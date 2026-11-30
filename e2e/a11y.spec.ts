@@ -21,6 +21,9 @@ for (const [name, path] of [
   ['report a problem', '/feedback'],
   ['for filmmakers', '/filmmakers'],
   ['film tool', '/tools/remove-background-noise'],
+  ['batch tool', '/tools/batch-video'],
+  ['automatic subtitles', '/tools/auto-subtitles'],
+  ['image editor', '/tools/image-editor'],
   ['projects', '/editor'],
 ] as const) {
   test(`a11y: ${name}`, async ({ page }) => {
@@ -49,4 +52,25 @@ test('a11y: editor workspace with a clip, and the export dialog', async ({ page 
   await audit(page, 'editor');
   await page.getByRole('button', { name: 'Export', exact: true }).click();
   await audit(page, 'export dialog');
+});
+
+test('a11y: image editor workspace with layers, batch list, and automatic subtitles with a file', async ({ page }) => {
+  await page.goto('/tools/image-editor');
+  await page.getByRole('button', { name: /Instagram square/ }).click();
+  await page.getByRole('button', { name: 'Add text' }).click();
+  await page.getByRole('button', { name: 'Rectangle' }).click();
+  await page.getByRole('button', { name: 'Erase' }).first().click();
+  await audit(page, 'image editor workspace');
+
+  await page.goto('/tools/batch-video');
+  await page.getByRole('button', { name: 'Choose files' }).waitFor();
+  await page.locator('main input[type=file]').first().setInputFiles([fixture('counter-720p30-5s.mp4'), fixture('counter-1080p60-3s.mp4')]);
+  await expect(page.getByRole('list', { name: 'Files in this batch' }).getByRole('listitem')).toHaveCount(2);
+  await audit(page, 'batch list');
+
+  await page.goto('/tools/auto-subtitles');
+  await page.getByRole('button', { name: 'Choose file' }).first().waitFor();
+  await page.locator('main input[type=file]').first().setInputFiles(fixture('speech-en-short.wav'));
+  await expect(page.locator('[data-run]')).toBeVisible();
+  await audit(page, 'automatic subtitles with a file');
 });

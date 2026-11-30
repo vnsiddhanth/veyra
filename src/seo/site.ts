@@ -87,7 +87,7 @@ export function toolTitle(tool: ToolDef): string {
   return options.find((o) => o.length <= 60) ?? options[options.length - 1]!;
 }
 export function toolDescription(tool: ToolDef): string {
-  return `${tool.summary} Runs in your browser, so your video is never uploaded. Free, no watermark, no sign-up.`;
+  return `${tool.summary} Runs in your browser, so your ${tool.category === 'image' ? 'image' : 'video'} is never uploaded. Free, no watermark, no sign-up.`;
 }
 
 /** Metadata for a route, or null if it is not a public page. `site` is the absolute origin ('' when unknown). */
@@ -102,18 +102,18 @@ export function pageInfo(path: string, site = ''): PageInfo | null {
       ld.push({
         '@context': 'https://schema.org',
         '@type': 'HowTo',
-        name: `How to use ${tool.title} without uploading your video`,
+        name: `How to use ${tool.title} without uploading your ${tool.category === 'image' ? 'image' : 'video'}`,
         step: g.steps.map((text, i) => ({ '@type': 'HowToStep', position: i + 1, text })),
       });
     return { path, title: toolTitle(tool), description, h1: `${tool.title} online — free, no upload`, jsonLd: ld };
   }
-  const homeDesc = `Free online video editor and ${TOOLS.length} video tools that run entirely in your browser. No upload, no watermark, no account. Compress, convert, trim, merge and more — open source.`;
+  const homeDesc = `Free online video editor and ${TOOLS.length} video and image tools that run entirely in your browser. No upload, no watermark, no account. Compress, convert, trim, merge and more — open source.`;
   const simple: Record<string, [string, string, string]> = {
     '/': [`Free Online Video Editor — No Upload, No Watermark | ${BRAND.name}`, homeDesc, 'Free video editor that never uploads your videos'],
     '/tools': [
-      `All Video Tools Online — Free, No Upload | ${BRAND.name}`,
-      `${TOOLS.length} free video tools — compress, convert, trim, merge, resize, add text, make GIFs and more. Everything runs in your browser; nothing is uploaded.`,
-      'All video tools — free, no upload',
+      `All Video & Image Tools — Free, No Upload | ${BRAND.name}`,
+      `${TOOLS.length} free video and image tools — compress, convert, trim, merge, resize, crop, add text, make GIFs and more. Everything runs in your browser; nothing is uploaded.`,
+      'All video and image tools — free, no upload',
     ],
     '/editor': [
       `Online Video Editor — Free, No Upload | ${BRAND.name}`,
@@ -213,7 +213,7 @@ export function llmsTxt(site: string): string {
   return [
     `# ${BRAND.name}`,
     '',
-    `> ${BRAND.name} is a free, open-source video editor and set of ${TOOLS.length} video tools that run entirely in the web browser. Videos are never uploaded: all processing happens on the user's device using WebCodecs. No account, no watermark, no file size limit set by the site.`,
+    `> ${BRAND.name} is a free, open-source video editor and set of ${TOOLS.length} video and image tools that run entirely in the web browser. Files are never uploaded: all processing happens on the user's device using WebCodecs. No account, no watermark, no file size limit set by the site.`,
     '',
     'Key facts:',
     '- Price: free. No paid plan, no watermark, no sign-up.',

@@ -30,13 +30,31 @@ test('an idea needs a description before it can be sent', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Send by email' })).toHaveAttribute('aria-disabled', 'false');
 });
 
-test('tool errors link to a prefilled report', async ({ page }) => {
+test('tool errors suggest fixes and report in place without losing the page', async ({ page }) => {
   await page.goto('/tools/compress-video');
   await page.getByRole('button', { name: 'Choose file' }).first().waitFor();
-  await page.locator('main input[type=file]').first().setInputFiles({ name: 'broken.mp4', mimeType: 'video/mp4', buffer: Buffer.from('not a video') });
-  const report = page.getByRole('alert').getByRole('link', { name: 'Report this problem' });
+  await page.locator('main input[type=file]').first().setInputFiles({ name: 'my-secret-clip.mp4', mimeType: 'video/mp4', buffer: Buffer.from('not a video') });
+  const alert = page.getByRole('alert');
+  const report = alert.getByRole('button', { name: 'Report this problem' });
   await expect(report).toBeVisible({ timeout: 20_000 });
+  await expect(alert.getByText('Ways to fix it')).toBeVisible();
+  for (const link of await alert.getByRole('link').all()) await expect(link).toHaveAttribute('target', '_blank');
+
   await report.click();
-  await expect(page).toHaveURL(/\/feedback\?type=bug&tool=compress-video&error=/);
-  await expect(page.getByLabel('What happened?')).toHaveValue(/I got this error:/);
+  const dialog = page.getByRole('dialog', { name: 'Report this problem' });
+  await expect(dialog).toBeVisible();
+  await expect(page).toHaveURL(/\/tools\/compress-video$/);
+  await dialog.getByLabel('What were you trying to do? (optional)').fill('Compressing a phone clip');
+  const mail = decodeURIComponent((await dialog.getByRole('link', { name: 'Email' }).getAttribute('href'))!);
+  expect(mail).toContain('[Veyra Bug] Compress video: I got this error:');
+  expect(mail).toContain('Compressing a phone clip');
+  expect(mail).toContain('Browser:');
+  expect(mail).not.toContain('my-secret-clip');
+  await dialog.getByRole('checkbox', { name: /Include browser details/ }).uncheck();
+  expect(decodeURIComponent((await dialog.getByRole('link', { name: 'Email' }).getAttribute('href'))!)).not.toContain('Browser:');
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(report).toBeFocused();
+  await expect(alert.getByRole('button', { name: 'Choose another file' })).toBeVisible();
 });

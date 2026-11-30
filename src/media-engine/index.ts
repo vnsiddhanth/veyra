@@ -17,6 +17,7 @@ import { WorkerPool, type Priority } from './workers/pool';
 
 export * from './core/types';
 export { MediaError } from './core/errors';
+export type { MediaErrorCode } from './core/errors';
 export type { Job } from './core/job';
 export { classifyFile, ACCEPT_ATTRIBUTE, extensionOf } from './import/classify';
 

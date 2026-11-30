@@ -20,6 +20,7 @@ import {
   type Project,
   type TextContent,
   type Track,
+  type Transcript,
   type Transition,
 } from './types';
 
@@ -198,6 +199,21 @@ function asset(v: unknown, path: string): Asset {
     subtitles: cues(o.subtitles, `${path}.subtitles`),
     folderId: o.folderId == null ? null : id(o.folderId, `${path}.folderId`),
     addedAt: num(o.addedAt ?? 0, `${path}.addedAt`, 0),
+    ...(o.transcript == null ? {} : { transcript: transcript(o.transcript, `${path}.transcript`) }),
+  };
+}
+
+function transcript(v: unknown, path: string): Transcript {
+  const o = obj(v, path);
+  return {
+    model: str(o.model, `${path}.model`, 40),
+    language: o.language == null ? null : str(o.language, `${path}.language`, 10),
+    createdAt: num(o.createdAt ?? 0, `${path}.createdAt`, 0),
+    words: arr(o.words, `${path}.words`, 500_000).map((w, i) => {
+      const p = `${path}.words[${i}]`;
+      const wo = obj(w, p);
+      return { text: str(wo.text, `${p}.text`, 200), start: num(wo.start, `${p}.start`, 0), end: num(wo.end, `${p}.end`, 0) };
+    }),
   };
 }
 

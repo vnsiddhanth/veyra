@@ -282,6 +282,62 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
     when: 'Adding up the length of several files.',
     steps: ['Drop one or more files.', 'Read each duration and the total.'],
   },
+  'image-editor': {
+    when: 'A photo needs more than one change: a new background, text over it, a logo, a colour fix, or several images combined.',
+    steps: ['Drop a photo (the canvas takes its size), or start with a blank canvas such as Instagram square.', 'Add more images, text or shapes as layers. Drag a layer on the canvas to move it; size, turn and flip it in the panel.', 'To cut out the subject, select the photo layer and press Remove background (People or Any subject). Tidy the edges with Erase and Restore.', 'Change opacity, blend mode and colours per layer. Undo and Redo work on every step (Ctrl+Z, Ctrl+Y).', 'Choose PNG (keeps transparency), JPEG or WebP and press Save.'],
+    tips: ['Remove background downloads its model once (26 MB for People, 224 MB for Any subject), then works offline. Your image never leaves the device.', 'Select a layer and press Delete to remove it. Duplicate makes a copy just above.', 'Export a cut-out as PNG to keep the transparent background.'],
+  },
+  'auto-subtitles': {
+    when: 'You want subtitles or a transcript without typing every line, and without uploading the video anywhere.',
+    steps: ['Drop a video or audio file with speech.', 'Pick the spoken language (or leave it on Detect) and a model: Fast, Balanced or Accurate.', 'Press Make subtitles. The first time, the speech model downloads once; after that it works offline.', 'Read through the subtitles and click any line to correct it.', 'Download .srt or .vtt, or add them to the video as a subtitle track viewers can switch on and off.'],
+    tips: ['For Hindi, Telugu, Tamil and other Indian languages, Accurate gives much better results than Fast.', 'Subtitles in can translate the speech into English subtitles.', 'To burn the subtitles into the picture, download the .srt and use Burn in subtitles.'],
+  },
+  'batch-video': {
+    when: 'You have a folder of videos to shrink or convert, and doing them one by one would take all day.',
+    steps: ['Drop all the videos on the page, or press Choose files. Up to 200 at a time.', 'Choose Compress or Convert, then the compression, maximum resolution and output format.', 'Press Process. Files are done one after another, and each one is checked before it is marked Done.', 'Download each file, or press Bundle all into a ZIP to get them in one download.'],
+    tips: ['A file that fails doesn’t stop the rest. Its reason is shown next to it; press Process again to retry the ones that failed.', 'Stop after this file finishes the current video and leaves the rest waiting.', 'Very large batches can’t be bundled into one ZIP in the browser; download those files one by one.'],
+  },
+  'batch-image': {
+    when: 'You need many photos smaller, in another format, or under a size limit, all with the same settings.',
+    steps: ['Drop all the images on the page, or press Choose files. Up to 200 at a time.', 'Pick Save as (JPEG, PNG or WebP), the quality and a largest side.', 'Press Process. Each image is saved and checked in turn.', 'Download them one by one, or press Bundle all into a ZIP.'],
+    tips: ['Images already smaller than the largest side are left at their size.', 'Photo location and camera details are removed when each image is saved.'],
+  },
+  'compress-image': {
+    when: 'A photo is too big to email, upload or attach.',
+    steps: ['Drop an image on the page, or press Choose file.', 'Choose WebP or JPEG and move the Quality slider. 70–80% looks the same as the original for most photos.', 'To shrink it a lot, also pick a Largest side such as 1920 px.', 'Press Compress image.', 'When it says “output verified”, press Download. The image has been checked before you get it.'],
+    tips: ['The result card shows how much smaller the file is.', 'Photo location and camera details are removed when the image is saved.'],
+  },
+  'convert-image': {
+    when: 'A site or app needs a different image format.',
+    steps: ['Drop an image on the page, or press Choose file.', 'Pick Save as: JPEG, PNG or WebP.', 'Press Convert image.', 'When it says “output verified”, press Download. The image has been checked before you get it.'],
+    tips: ['JPEG has no transparency, so see-through areas become white.', 'iPhone HEIC photos can’t be opened in most browsers. Save them as JPEG on the phone first.'],
+  },
+  'resize-image': {
+    when: 'An image needs exact dimensions, or is far bigger than it needs to be.',
+    steps: ['Drop an image on the page, or press Choose file.', 'Pick a Quick size, or type a Width or Height. Keep proportions stops it stretching.', 'Press Resize image.', 'When it says “output verified”, press Download. The image has been checked before you get it.'],
+  },
+  'crop-image': {
+    when: 'You want to cut away the edges or make a square or portrait shape.',
+    steps: ['Drop an image on the page, or press Choose file.', 'Pick an Aspect such as 1:1 or 4:5, or drag a box over the picture.', 'Drag the box to move it, or its corners to resize it.', 'Press Crop image.', 'When it says “output verified”, press Download. The image has been checked before you get it.'],
+  },
+  'rotate-image': {
+    when: 'A photo is sideways, upside down or needs mirroring.',
+    steps: ['Drop an image on the page, or press Choose file.', 'Press Rotate left or Rotate right, or a Flip button, until the preview looks right.', 'Press Save image.', 'When it says “output verified”, press Download. The image has been checked before you get it.'],
+  },
+  'adjust-image': {
+    when: 'A photo is too dark, too flat or too dull.',
+    steps: ['Drop an image on the page, or press Choose file.', 'Move Brightness, Contrast and Saturation while watching the preview.', 'Press Save image.', 'When it says “output verified”, press Download. The image has been checked before you get it.'],
+    tips: ['Small changes look most natural. Saturation at −100 makes a black-and-white photo.'],
+  },
+  'add-text-to-image': {
+    when: 'You want a caption, title or quote on a picture.',
+    steps: ['Drop an image on the page, or press Choose file.', 'Type your text. Press Enter for a new line.', 'Set the size, colour and position.', 'Press Save image.', 'When it says “output verified”, press Download. The image has been checked before you get it.'],
+    tips: ['Shadow behind the text keeps it readable on busy photos.'],
+  },
+  'watermark-image': {
+    when: 'You want your name or copyright on photos you share.',
+    steps: ['Drop an image on the page, or press Choose file.', 'Type the watermark, then set its size, opacity and corner.', 'Press Save image.', 'When it says “output verified”, press Download. The image has been checked before you get it.'],
+  },
   'audio-metadata': {
     when: 'Checking an audio file’s format, sample rate, channels and tags.',
     steps: [DROP, 'Read the details.'],

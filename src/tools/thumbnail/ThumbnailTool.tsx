@@ -57,7 +57,7 @@ export function ThumbnailTool() {
   if (source.status === 'probing') return <p className="rounded-lg border border-line bg-surface p-6 text-sm text-muted">Reading {source.file.name}…</p>;
   if (source.status === 'error')
     return (
-      <ErrorBox error={source.error}>
+      <ErrorBox error={source.error} fileName={source.file.name}>
         <Button size="sm" className="mt-2" onClick={clear}>
           Choose another file
         </Button>

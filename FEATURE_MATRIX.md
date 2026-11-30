@@ -175,6 +175,18 @@ Verified = the tool's e2e test passes on Chrome **and** Edge and the output is r
 | User guide `/guide` | Verified (axe audit) | `pages/GuidePage.tsx` | `a11y.spec.ts` |
 | Playback without an audio device (wall-clock fallback) | Implemented | `preview-engine.ts` | Firefox CI |
 
+## Next release additions (2026-11-30)
+
+| Feature | Status | Verified by |
+|---|---|---|
+| Batch compress & convert videos; batch convert & resize images, ZIP download | Done | `e2e/batch.spec.ts`, `src/tools/batch/batch-plan.test.ts` |
+| Installable offline app (manifest, icons, service worker) | Done | `e2e/offline.spec.ts` (production build, offline) |
+| Anonymous export counter (`/api/count`, SQLite Durable Object) | Done | `src/telemetry/*.test.ts` (real SQLite), `wrangler dev` |
+| Automatic subtitles on the device (Whisper) | Done in Chrome; Indian-accent accuracy not yet measured | `e2e/auto-subtitles.spec.ts` (production build, real model) |
+| Text-based editing in the editor (cut by deleting words, remove pauses) | Done | `e2e/text-editing.spec.ts`, `src/timeline/model/text-edit.test.ts` |
+| Image editor: layers, blend modes, adjustments, masks, text, shapes, undo, export | Done | `e2e/image-editor.spec.ts`, `src/image-editor/doc.test.ts` |
+| Background removal on the device (MODNet, BiRefNet-lite) | Done | `e2e/image-editor.spec.ts` (People, production build) |
+
 ## Not implemented (honest list)
 
 | Area | Note |
@@ -184,3 +196,7 @@ Verified = the tool's e2e test passes on Chrome **and** Edge and the output is r
 | Pitch-preserved speed *ramps* | Constant-speed clips keep pitch (WSOLA); during a ramp pitch follows speed |
 | Firefox / Safari verification | Fallbacks in code; the dev host lacks the Visual C++ runtime the Playwright builds need |
 | Manual screen-reader audit | Automated axe audit passes |
+| Split inside a long freeze | A cut that falls inside a stretch with no new frames (a paused screen recording) ends the first part at its last real frame; the frozen picture up to the cut is not repeated. Trims are exact |
+| On-device AI on GPU (WebGPU) | Speech and background removal run on the CPU (WebAssembly); WebGPU would be faster but needs separate model files |
+| Image editor projects | Layers live until the page closes; saving and reopening a layered image is not built yet |
+| Usability test with five people | Plan written in `USABILITY_TEST.md`; sessions need real participants |

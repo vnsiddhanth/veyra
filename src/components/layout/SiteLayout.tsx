@@ -1,3 +1,4 @@
+import { InstallLink } from '@/pwa/PwaNotices';
 import { useEffect, useId, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { BRAND } from '@/config/brand';
@@ -131,7 +132,8 @@ export function SiteLayout() {
           <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
             <div className="space-y-3">
               <Logo />
-              <p className="max-w-xs text-sm text-muted">A video editor and {TOOLS.length} video tools that run in your browser. Your files never leave your computer.</p>
+              <p className="max-w-xs text-sm text-muted">A video editor and {TOOLS.length} video and image tools that run in your browser. Your files never leave your computer.</p>
+              <InstallLink />
             </div>
             <FooterCol
               title="Make"

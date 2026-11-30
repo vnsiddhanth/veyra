@@ -71,3 +71,51 @@ export function expectClose(a: number[], b: number[], tol = 3): void {
 
 /** Distance between two colours; used to show neighbouring frames are distinguishable. */
 export const colorDistance = (a: number[], b: number[]): number => Math.max(...a.map((v, i) => Math.abs(v - b[i]!)));
+
+/**
+ * A real PNG drawn on a canvas in the page (works in every browser; Firefox's Playwright build can't
+ * screenshot with a transparent background). Unfilled areas stay transparent.
+ */
+export async function drawnPng(page: Page, name: string, width: number, height: number, fills: { x: number; y: number; w: number; h: number; color: string }[]) {
+  const b64 = await page.evaluate(
+    async ([w, h, rects]) => {
+      const c = new OffscreenCanvas(w, h);
+      const g = c.getContext('2d')!;
+      for (const r of rects) {
+        g.fillStyle = r.color;
+        g.fillRect(r.x, r.y, r.w, r.h);
+      }
+      const bytes = new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer());
+      let s = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      return btoa(s);
+    },
+    [width, height, fills] as const,
+  );
+  return { name, mimeType: 'image/png', buffer: Buffer.from(b64, 'base64') };
+}
+
+/**
+ * Click a Download link and save the file. Some browser builds show certain types (WebP in Playwright's
+ * Firefox) instead of downloading them; then the file is read straight from the link.
+ */
+export async function downloadFrom(page: Page, link: import('@playwright/test').Locator): Promise<{ name: string; bytes: Buffer }> {
+  // In Playwright's Firefox, clicking an image link may open the image in the page (leaving the tool),
+  // so there the file is read from the link without clicking it.
+  const firefox = page.context().browser()?.browserType().name() === 'firefox';
+  try {
+    if (firefox) throw new Error('read from the link');
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 15_000 }), link.click()]);
+    return { name: dl.suggestedFilename(), bytes: readFileSync((await dl.path())!) };
+  } catch {
+    const href = (await link.getAttribute('href'))!;
+    const name = (await link.getAttribute('download')) ?? 'download';
+    const b64 = await page.evaluate(async (u) => {
+      const bytes = new Uint8Array(await (await fetch(u)).arrayBuffer());
+      let s = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      return btoa(s);
+    }, href);
+    return { name, bytes: Buffer.from(b64, 'base64') };
+  }
+}
