@@ -11,6 +11,7 @@ import {
   AudioSampleSink,
   BufferTarget,
   Conversion,
+  EncodedPacketSink,
   FlacOutputFormat,
   MkvOutputFormat,
   MovOutputFormat,
@@ -35,6 +36,7 @@ import { MediaError } from '../core/errors';
 import type { ConvertOptions, ConvertResult, OutputContainer, QualityLevel, ValidationCheck } from '../core/types';
 import { frameRateOf, mediaRange, openInput, probeMedia } from '../import/probe';
 import { createScratchFile, deleteScratchFile } from './output-store';
+import { fitEnd } from './fit-end';
 
 export const CONTAINER_INFO: Record<OutputContainer, { ext: string; mime: string; audioOnly: boolean }> = {
   mp4: { ext: 'mp4', mime: 'video/mp4', audioOnly: false },
@@ -107,6 +109,7 @@ export async function convertMedia(
   const input = openInput(file);
   let scratch = await createScratchFile(names.scratch);
   let conversion: Conversion | null = null;
+  let fittedScratch: string | null = null;
   const onAbort = () => void conversion?.cancel();
   signal.addEventListener('abort', onAbort);
 
@@ -202,6 +205,26 @@ export async function convertMedia(
       outFile = new File([buf], names.display, { type: meta.mime });
     }
 
+    // A frame that starts just before the trim end keeps its whole original length; for a long held
+    // frame (screen recordings, frozen VFR footage) that runs past the end. Cut the tail back.
+    if (options.trim) {
+      // Fast trims start at the key frame before the cut, so the output begins that much earlier.
+      let begin = options.trim.start;
+      if (options.copy === 'fast' && sourceVideo) {
+        const key = await new EncodedPacketSink(sourceVideo).getKeyPacket(options.trim.start + t0, { metadataOnly: true }).catch(() => null);
+        if (key) begin = Math.min(begin, Math.max(0, key.timestamp - t0));
+      }
+      const fitted = await fitEnd(outFile, options.container, Math.min(options.trim.end, sourceDuration) - begin, 1 / (v.frameRate ?? (sourceVideo ? await frameRateOf(sourceVideo) : 30)), `${names.scratch}-fit`);
+      if (fitted) {
+        if (scratch) {
+          await deleteScratchFile(scratch.name).catch(() => undefined);
+          scratch = null;
+        }
+        outFile = new File([fitted.file], names.display, { type: meta.mime });
+        fittedScratch = fitted.scratchName;
+      }
+    }
+
     // Expect the length of the tracks we kept: audio pulled from a video whose soundtrack stops
     // early is legitimately shorter than the video.
     const kept = [!videoOptions.discard ? sourceVideo : null, !audioOptions.discard ? sourceAudio : null].filter((t) => !!t);
@@ -233,14 +256,15 @@ export async function convertMedia(
     }
     const result: ConvertResult = {
       file: outFile,
-      storage: scratch ? 'opfs' : 'memory',
-      scratchName: scratch?.name ?? null,
+      storage: scratch || fittedScratch ? 'opfs' : 'memory',
+      scratchName: fittedScratch ?? scratch?.name ?? null,
       info,
       checks,
       dropped,
       elapsedMs: Math.round(performance.now() - started),
     };
     scratch = null; // keep the file
+    fittedScratch = null;
     return result;
   } catch (e) {
     if (conversion && conversion.state === 'executing') await conversion.cancel().catch(() => undefined);
@@ -256,6 +280,7 @@ export async function convertMedia(
       await scratch.writable.abort().catch(() => undefined);
       await deleteScratchFile(scratch.name);
     }
+    if (fittedScratch) await deleteScratchFile(fittedScratch).catch(() => undefined);
   }
 }
 

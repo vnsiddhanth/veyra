@@ -196,6 +196,7 @@ Verified = the tool's e2e test passes on Chrome **and** Edge and the output is r
 | Pitch-preserved speed *ramps* | Constant-speed clips keep pitch (WSOLA); during a ramp pitch follows speed |
 | Firefox / Safari verification | Fallbacks in code; the dev host lacks the Visual C++ runtime the Playwright builds need |
 | Manual screen-reader audit | Automated axe audit passes |
+| Split inside a long freeze | A cut that falls inside a stretch with no new frames (a paused screen recording) ends the first part at its last real frame; the frozen picture up to the cut is not repeated. Trims are exact |
 | On-device AI on GPU (WebGPU) | Speech and background removal run on the CPU (WebAssembly); WebGPU would be faster but needs separate model files |
 | Image editor projects | Layers live until the page closes; saving and reopening a layered image is not built yet |
 | Usability test with five people | Plan written in `USABILITY_TEST.md`; sessions need real participants |

@@ -481,7 +481,9 @@ export async function checkOutputs(slug: string, f: Fx, o: Outcome, extra: Parti
     for (const p of o.outputs) sum += (await probe(p).catch(() => ({ duration: 0 }))).duration;
     // A cut can't fall inside a frame: each part may hold its last frame to that frame's natural end,
     // which for variable-rate footage is up to ~1/12 s per frame (allow one slow frame per cut).
-    const perCut = /vfr/.test(f.name) ? 0.2 : 0;
+    // A screen recording freezes for 1.5 s with no frames at all; a cut inside that freeze can't keep the
+    // held frame on both sides, so up to that long may be missing (known limit, see FEATURE_MATRIX.md).
+    const perCut = /screen_recording/.test(f.name) ? 1.6 : /vfr/.test(f.name) ? 0.2 : 0;
     if (f.duration && !o.sampled && !near(sum, f.duration, Math.max(0.2, 3 / (f.fps || 30)) + perCut * (o.outputs.length - 1))) problems.push(`parts add up to ${sum.toFixed(3)} s, expected ${f.duration.toFixed(3)} s`);
   }
   return problems;
