@@ -100,7 +100,11 @@ export async function drawnPng(page: Page, name: string, width: number, height: 
  * Firefox) instead of downloading them; then the file is read straight from the link.
  */
 export async function downloadFrom(page: Page, link: import('@playwright/test').Locator): Promise<{ name: string; bytes: Buffer }> {
+  // In Playwright's Firefox, clicking an image link may open the image in the page (leaving the tool),
+  // so there the file is read from the link without clicking it.
+  const firefox = page.context().browser()?.browserType().name() === 'firefox';
   try {
+    if (firefox) throw new Error('read from the link');
     const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 15_000 }), link.click()]);
     return { name: dl.suggestedFilename(), bytes: readFileSync((await dl.path())!) };
   } catch {
