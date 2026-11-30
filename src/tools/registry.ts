@@ -28,6 +28,7 @@ export type ToolEngine =
   | 'guide'
   | 'image'
   | 'batch'
+  | 'auto-subtitles'
   | 'none';
 
 export interface ToolDef {
@@ -166,6 +167,7 @@ export const TOOLS: ToolDef[] = [
   tool('add-text-to-image', 'Add text to image', 'Write a caption or title on a photo, with size, colour and position.', 'image', 10, 'image', ['caption', 'title', 'meme'], { mode: 'text', action: 'Save image' }),
   tool('watermark-image', 'Watermark image', 'Put your name or copyright on a photo, see-through, in any corner.', 'image', 10, 'image', ['copyright', 'logo', 'protect'], { mode: 'watermark', action: 'Save image' }),
   // Subtitles
+  tool('auto-subtitles', 'Automatic subtitles', 'Turn speech into timed subtitles on your device, in English, Hindi, Telugu, Tamil and 90+ languages.', 'subtitles', 11, 'auto-subtitles', ['speech to text', 'transcribe', 'captions', 'whisper', 'transcription', 'srt generator'], { popular: true, action: 'Make subtitles' }),
   tool('subtitle-editor', 'Subtitle editor', 'Edit SRT/VTT timing and text with a live preview.', 'subtitles', 6, 'subtitle-editor', ['srt', 'vtt', 'captions']),
   tool('add-subtitles', 'Add subtitles', 'Attach a soft (switchable) subtitle track to a video, without re-encoding.', 'subtitles', 6, 'soft-subtitles', ['captions']),
   tool('burn-subtitles', 'Burn in subtitles', 'Render SRT/VTT subtitles permanently into the picture.', 'subtitles', 3, 'decor', ['hardcode'], { mode: 'subtitles' }),

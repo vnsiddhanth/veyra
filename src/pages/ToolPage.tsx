@@ -30,6 +30,7 @@ const ENGINES: Partial<Record<ToolEngine, ComponentType<{ tool: ToolDef }>>> = {
   film: named(() => import('@/tools/film/FilmTools') as Promise<Record<'FilmTool', ComponentType<{ tool: ToolDef }>>>, 'FilmTool'),
   image: named(() => import('@/tools/image/ImageTool'), 'ImageTool'),
   batch: named(() => import('@/tools/batch/BatchTool'), 'BatchTool'),
+  'auto-subtitles': named(() => import('@/tools/subtitles/AutoSubtitlesTool'), 'AutoSubtitlesTool'),
   silence: named(() => import('@/tools/compose/SilenceTool') as Promise<Record<'SilenceTool', ComponentType<{ tool: ToolDef }>>>, 'SilenceTool'),
 };
 import { NotFoundPage } from './NotFoundPage';

@@ -282,6 +282,11 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
     when: 'Adding up the length of several files.',
     steps: ['Drop one or more files.', 'Read each duration and the total.'],
   },
+  'auto-subtitles': {
+    when: 'You want subtitles or a transcript without typing every line, and without uploading the video anywhere.',
+    steps: ['Drop a video or audio file with speech.', 'Pick the spoken language (or leave it on Detect) and a model: Fast, Balanced or Accurate.', 'Press Make subtitles. The first time, the speech model downloads once; after that it works offline.', 'Read through the subtitles and click any line to correct it.', 'Download .srt or .vtt, or add them to the video as a subtitle track viewers can switch on and off.'],
+    tips: ['For Hindi, Telugu, Tamil and other Indian languages, Accurate gives much better results than Fast.', 'Subtitles in can translate the speech into English subtitles.', 'To burn the subtitles into the picture, download the .srt and use Burn in subtitles.'],
+  },
   'batch-video': {
     when: 'You have a folder of videos to shrink or convert, and doing them one by one would take all day.',
     steps: ['Drop all the videos on the page, or press Choose files. Up to 200 at a time.', 'Choose Compress or Convert, then the compression, maximum resolution and output format.', 'Press Process. Files are done one after another, and each one is checked before it is marked Done.', 'Download each file, or press Bundle all into a ZIP to get them in one download.'],
