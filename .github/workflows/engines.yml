@@ -4,6 +4,11 @@ name: Engines (Firefox, WebKit)
 
 on:
   workflow_dispatch:
+    inputs:
+      grep:
+        description: 'Only run tests whose title matches (Playwright -g); empty = all'
+        type: string
+        default: ''
   push:
     branches: [main]
 
@@ -50,9 +55,10 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.project }}
       - name: e2e (${{ matrix.project }})
-        run: npx playwright test --project=${{ matrix.project }} --reporter=list,json
+        run: npx playwright test --project=${{ matrix.project }} --reporter=list,json ${GREP:+-g "$GREP"}
         env:
           PLAYWRIGHT_JSON_OUTPUT_NAME: results-${{ matrix.project }}.json
+          GREP: ${{ inputs.grep }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
