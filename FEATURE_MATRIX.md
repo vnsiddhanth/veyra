@@ -41,7 +41,7 @@ Last updated: 2026-11-18 (release 1.2.0).
 
 ## Phase 2 — Media engine
 
-Verified = passes the Playwright suite on Chrome **and** Edge (Windows 11). Firefox/Safari are not yet run.
+Verified = passes the Playwright suite on Chrome **and** Edge (Windows 11). Firefox (Linux) and WebKit (macOS, Safari's engine) pass on CI; see BROWSER_COMPATIBILITY.md.
 
 | Feature | Status | Location | Dependencies | Tests | Known limitations | Acceptance criteria |
 |---|---|---|---|---|---|---|
@@ -140,7 +140,7 @@ Verified = the tool's e2e test passes on Chrome **and** Edge and the output is r
 | Device benchmark page | Verified | `media-engine/bench.ts`, `pages/BenchmarkPage.tsx` | `reliability.spec.ts` | Memory figure only where the browser exposes it |
 | Timeline render performance (playhead isolation, culling) | Implemented | `TimelinePanel.tsx` | e2e regression | — |
 | Preview crash recovery, GPU context release | Implemented | `preview-engine.ts`, `pixel-fx.ts` | — | Crash path not forced in tests |
-| Firefox / WebKit e2e | Not measured (host blocked browser launch) | `playwright.config.ts` | — | See BROWSER_COMPATIBILITY.md |
+| Firefox / WebKit e2e | Verified on CI (Firefox on Linux; WebKit on macOS, 171/171) | `.github/workflows/engines.yml` | — | See BROWSER_COMPATIBILITY.md |
 
 ## Phase 9 — Polish
 
@@ -194,7 +194,7 @@ Verified = the tool's e2e test passes on Chrome **and** Edge and the output is r
 | FFmpeg.wasm fallback (AVI/FLV/WMV, exotic codecs) | Decided against: GPL cores, and an LGPL build is out of scope |
 | Rolling-shutter / zoom stabilisation | Translation and rotation (roll) are corrected; rolling-shutter skew and zoom breathing are not |
 | Pitch-preserved speed *ramps* | Constant-speed clips keep pitch (WSOLA); during a ramp pitch follows speed |
-| Firefox / Safari verification | Fallbacks in code; the dev host lacks the Visual C++ runtime the Playwright builds need |
+| Safari itself | Playwright's WebKit on macOS passes every test, but real Safari on a Mac or iPhone has not been run (no device in CI). OPFS persistence is unverified in WebKit: the test browser fails every OPFS call, like Private Browsing |
 | Manual screen-reader audit | Automated axe audit passes |
 | Split inside a long freeze | A cut that falls inside a stretch with no new frames (a paused screen recording) ends the first part at its last real frame; the frozen picture up to the cut is not repeated. Trims are exact |
 | On-device AI on GPU (WebGPU) | Speech and background removal run on the CPU (WebAssembly); WebGPU would be faster but needs separate model files |
