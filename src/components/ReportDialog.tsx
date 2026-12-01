@@ -8,7 +8,11 @@ import { buildReport, systemInfo } from '@/utils/report';
  * Report a problem without leaving the page, so the tool keeps its file and settings.
  * Nothing is sent from here: the person copies the report or opens their own email or GitHub.
  */
-export function ReportDialog({ where, error, onClose }: { where: string; error: string; onClose(): void }) {
+/**
+ * `returnFocus` is the control that opened the dialog. Safari does not focus a button when it is clicked,
+ * so `document.activeElement` alone would send focus back to the page body on close.
+ */
+export function ReportDialog({ where, error, onClose, returnFocus }: { where: string; error: string; onClose(): void; returnFocus?: HTMLElement | null }) {
   const ref = useRef<HTMLDivElement>(null);
   const [note, setNote] = useState('');
   const [includeInfo, setIncludeInfo] = useState(true);
@@ -17,22 +21,27 @@ export function ReportDialog({ where, error, onClose }: { where: string; error: 
   const what = `I got this error: ${error}${note.trim() ? `\n\n${note.trim()}` : ''}`;
   const report = buildReport({ kind: 'bug', where, what, info: includeInfo ? info : null });
 
+  // Callers pass a fresh onClose on every render; keep the latest without re-running the focus effect.
+  const close = useRef(onClose);
+  close.current = onClose;
+  const opener = useRef(returnFocus);
+
   useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
+    const back = opener.current ?? (document.activeElement as HTMLElement | null);
     ref.current?.querySelector('textarea')?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
-        onClose();
+        close.current();
       }
     };
     window.addEventListener('keydown', onKey, true);
     return () => {
       window.removeEventListener('keydown', onKey, true);
-      opener?.focus();
+      back?.focus();
     };
-  }, [onClose]);
+  }, []);
 
   const copy = async () => {
     try {

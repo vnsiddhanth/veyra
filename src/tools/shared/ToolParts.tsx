@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { FileDrop } from '@/components/ui/FileDrop';
 import { IconAlert, IconDownload, IconUpload } from '@/components/ui/icons';
 import { Button, Progress } from '@/components/ui/primitives';
@@ -50,6 +50,7 @@ function reportWhere(): string {
  */
 export function ErrorBox({ error, children, fileName }: { error: MediaError | string; children?: ReactNode; fileName?: string }) {
   const [reporting, setReporting] = useState(false);
+  const reportButton = useRef<HTMLButtonElement>(null);
   const message = typeof error === 'string' ? error : error.message;
   const detail = typeof error === 'string' ? undefined : error.detail;
   const recovery = typeof error === 'string' ? null : recoveryFor(error.code, isChromium(navigator.userAgent));
@@ -88,11 +89,11 @@ export function ErrorBox({ error, children, fileName }: { error: MediaError | st
         )}
         {children}
         <div>
-          <button type="button" onClick={() => setReporting(true)} className="text-xs font-medium underline underline-offset-2 hover:opacity-80">
+          <button type="button" ref={reportButton} onClick={() => setReporting(true)} className="text-xs font-medium underline underline-offset-2 hover:opacity-80">
             Report this problem
           </button>
         </div>
-        {reporting && <ReportDialog where={reportWhere()} error={reportError} onClose={() => setReporting(false)} />}
+        {reporting && <ReportDialog where={reportWhere()} error={reportError} onClose={() => setReporting(false)} returnFocus={reportButton.current} />}
       </div>
     </div>
   );
