@@ -99,8 +99,24 @@ export async function encodeImage(canvas: Canvas, format: ImageFormat, quality: 
       ? await canvas.convertToBlob({ type, quality: q })
       : await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, q));
   if (!blob || blob.size === 0) throw new MediaError('no-encoder', 'This browser could not save the image.');
-  if (blob.type !== type) throw new MediaError('no-encoder', `This browser can’t save ${FORMAT_LABEL[format]} images. Choose another format.`);
-  return blob;
+  if (blob.type === type) return blob;
+  // Safari's canvas cannot write WebP (it quietly returns a PNG). Use libwebp compiled to WebAssembly
+  // (Squoosh's encoder, loaded only when needed) so WebP works there too.
+  if (format === 'webp') return encodeWebpWasm(canvas, quality);
+  throw new MediaError('no-encoder', `This browser can’t save ${FORMAT_LABEL[format]} images. Choose another format.`);
+}
+
+async function encodeWebpWasm(canvas: Canvas, quality: number): Promise<Blob> {
+  const g = canvas.getContext('2d') as OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D | null;
+  if (!g) throw new MediaError('no-encoder', 'This browser could not save the image.');
+  const pixels = g.getImageData(0, 0, canvas.width, canvas.height);
+  try {
+    const { default: encode } = await import('@jsquash/webp/encode');
+    const bytes = await encode(pixels, { quality: Math.round(Math.min(1, Math.max(0, quality)) * 100) });
+    return new Blob([bytes], { type: 'image/webp' });
+  } catch {
+    throw new MediaError('no-encoder', 'This browser can’t save WebP images. Choose another format.');
+  }
 }
 
 export interface Check {

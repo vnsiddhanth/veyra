@@ -177,7 +177,7 @@ export default defineConfig({
   preview: { headers: { ...isolationHeaders, ...productionHeaders() } },
   worker: { format: 'es' },
   // Pre-bundle media deps so the dev server never reloads the page mid-session when a worker first imports them.
-  optimizeDeps: { include: ['mediabunny', 'gifenc', '@mediabunny/mp3-encoder'] },
+  optimizeDeps: { include: ['mediabunny', 'gifenc', '@mediabunny/mp3-encoder'], exclude: ['@jsquash/webp'] },
   build: { target: 'es2022', sourcemap: true },
   test: {
     environment: 'node',
