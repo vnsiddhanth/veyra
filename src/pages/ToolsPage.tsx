@@ -15,6 +15,7 @@ const CATEGORY_BLURB: Record<ToolCategory, string> = {
   audio: 'Mute, extract, replace, mix — and remove silent gaps.',
   visual: 'Looks, text, watermarks, GIFs, frames and slideshows.',
   film: 'Finishing tools for filmmakers: clean dialogue, delivery loudness, scope, credits, freezes.',
+  image: 'Compress, convert, resize, crop and caption photos and images.',
   subtitles: 'Write, fix, attach or burn in subtitles.',
   utility: 'See exactly what is inside a file.',
 };

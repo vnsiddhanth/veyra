@@ -28,6 +28,10 @@ const ENGINES: Partial<Record<ToolEngine, ComponentType<{ tool: ToolDef }>>> = {
   'soft-subtitles': named(() => import('@/tools/subtitles/SubtitleTools'), 'SoftSubtitlesTool'),
   stabilize: named(() => import('@/tools/compose/StabilizeTool') as unknown as Promise<Record<'StabilizeTool', ComponentType<{ tool: ToolDef }>>>, 'StabilizeTool'),
   film: named(() => import('@/tools/film/FilmTools') as Promise<Record<'FilmTool', ComponentType<{ tool: ToolDef }>>>, 'FilmTool'),
+  image: named(() => import('@/tools/image/ImageTool'), 'ImageTool'),
+  batch: named(() => import('@/tools/batch/BatchTool'), 'BatchTool'),
+  'auto-subtitles': named(() => import('@/tools/subtitles/AutoSubtitlesTool'), 'AutoSubtitlesTool'),
+  'image-editor': named(() => import('@/image-editor/ImageEditorTool'), 'ImageEditorTool'),
   silence: named(() => import('@/tools/compose/SilenceTool') as Promise<Record<'SilenceTool', ComponentType<{ tool: ToolDef }>>>, 'SilenceTool'),
 };
 import { NotFoundPage } from './NotFoundPage';
@@ -76,7 +80,8 @@ export default function ToolPage() {
         </p>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+      {/* Workspace tools (the image editor) take the full width; their guide follows below. */}
+      <div className={tool.engine === 'image-editor' ? 'space-y-6' : 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]'}>
         <div className="min-w-0 space-y-4">
           <ToolGuidePanel tool={tool} variant="inline" />
 

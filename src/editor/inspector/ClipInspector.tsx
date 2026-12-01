@@ -16,6 +16,7 @@ import { useEditorUi } from '../editor-ui-store';
 import { useThrottledPlayhead } from '../use-playhead';
 import { detachSelectedAudio, tryEdit } from '../timeline/commands';
 import { beginGesture, endGesture, gestureProps, liveEdit } from './live-edit';
+import { TranscriptSection } from './TranscriptSection';
 
 const input = 'h-7 w-full rounded-sm border border-line bg-surface-2 px-1.5 text-xs';
 
@@ -256,6 +257,8 @@ export function ClipInspector({ project, clip }: { project: Project; clip: Clip 
           <EffectsSection project={project} clip={clip} kinds={['audio']} title="Audio effects" exclude={['mute-audio', 'preserve-pitch']} />
         </>
       )}
+
+      {asset && (hasAudio || asset.kind === 'audio') && !clip.reversed && <TranscriptSection clip={clip} asset={asset} />}
     </div>
   );
 }

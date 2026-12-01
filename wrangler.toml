@@ -1,11 +1,23 @@
-# Cloudflare Workers static assets (Cloudflare's successor to Pages). The site is fully static:
-# dist/ is served from the global CDN. Response headers come from dist/_headers; unknown paths fall
-# back to index.html for client-side routing.
+# Cloudflare Workers static assets (Cloudflare's successor to Pages). The site is static: dist/ is
+# served from the global CDN, with headers from dist/_headers and unknown paths falling back to
+# index.html for client-side routing. The small script in worker/index.ts adds one endpoint,
+# /api/count, the anonymous export counter (see the privacy page); everything else is the static site.
 name = "veyra"
+main = "worker/index.ts"
 compatibility_date = "2026-11-01"
 workers_dev = true
 preview_urls = false
 
 [assets]
 directory = "./dist"
+binding = "ASSETS"
 not_found_handling = "single-page-application"
+
+# Daily export totals: one SQLite-backed Durable Object (available on the free plan).
+[[durable_objects.bindings]]
+name = "COUNTER"
+class_name = "ExportCounter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ExportCounter"]

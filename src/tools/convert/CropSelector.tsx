@@ -21,8 +21,21 @@ const RATIOS: [string, number | null][] = [
 
 type Handle = 'move' | 'nw' | 'ne' | 'sw' | 'se' | 'new';
 
-/** Drag a crop rectangle over the video. Coordinates are in display pixels of the source. */
-export function CropSelector({ src, info, value, onChange }: { src: string; info: MediaInfo; value: CropRect | null; onChange(r: CropRect): void }) {
+/** Drag a crop rectangle over the video or image. Coordinates are in display pixels of the source. */
+export function CropSelector({
+  src,
+  info,
+  value,
+  onChange,
+  image = false,
+}: {
+  src: string;
+  info: Pick<MediaInfo, 'width' | 'height'>;
+  value: CropRect | null;
+  onChange(r: CropRect): void;
+  /** The source is a still image rather than a video. */
+  image?: boolean;
+}) {
   const W = info.width;
   const H = info.height;
   const box = useRef<HTMLDivElement>(null);
@@ -98,7 +111,11 @@ export function CropSelector({ src, info, value, onChange }: { src: string; info
         onPointerMove={onMove}
         onPointerUp={onUp}
       >
-        <video src={src} muted preload="auto" className="h-full w-full" aria-label="Crop preview" />
+        {image ? (
+          <img src={src} alt="Crop preview" draggable={false} className="h-full w-full" />
+        ) : (
+          <video src={src} muted preload="auto" className="h-full w-full" aria-label="Crop preview" />
+        )}
         <div
           className="absolute border-2 border-accent shadow-[0_0_0_9999px_rgba(0,0,0,0.55)]"
           style={{ left: pct(r.left, W), top: pct(r.top, H), width: pct(r.width, W), height: pct(r.height, H) }}

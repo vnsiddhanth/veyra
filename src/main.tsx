@@ -8,13 +8,18 @@ import '@fontsource/ibm-plex-mono/500.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
+import { PwaNotices } from './pwa/PwaNotices';
+import { startPwa } from './pwa/pwa';
 import './styles/index.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
+    <PwaNotices />
   </StrictMode>,
 );
+
+startPwa();
 
 // Dev-only test hook: lets the browser console and Playwright drive the media engine directly.
 // Tree-shaken from production builds.
