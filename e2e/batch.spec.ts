@@ -145,7 +145,8 @@ test('batch images: WebP shrunk to fit 1080 px', async ({ page }) => {
   expect(isWebp(bytes)).toBe(true);
   // VP8/VP8L/VP8X size check via the browser itself.
   const dims = await page.evaluate(async (b64) => {
-    const bmp = await createImageBitmap(await (await fetch(`data:image/webp;base64,${b64}`)).blob());
+    // Decode in place: the live site's CSP blocks fetch() of data: URLs.
+    const bmp = await createImageBitmap(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: 'image/webp' }));
     return { width: bmp.width, height: bmp.height };
   }, bytes.toString('base64'));
   expect(dims).toEqual({ width: 1080, height: 608 });

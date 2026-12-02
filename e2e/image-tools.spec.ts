@@ -72,6 +72,27 @@ test('compress a PNG gives a smaller WebP', async ({ page }) => {
   await expect(page.getByText(/% smaller/)).toBeVisible();
 });
 
+test('WebP still works where the canvas cannot write it (Safari): the built-in encoder takes over', async ({ page }) => {
+  // Make this browser behave like Safari: asked for WebP, the canvas quietly returns a PNG.
+  await page.addInitScript(() => {
+    const asSafari = (type?: string) => (type === 'image/webp' ? 'image/png' : type);
+    const oc = OffscreenCanvas.prototype.convertToBlob;
+    OffscreenCanvas.prototype.convertToBlob = function (o?: ImageEncodeOptions) {
+      return oc.call(this, { ...o, type: asSafari(o?.type) });
+    };
+    const tb = HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob = function (cb: BlobCallback, type?: string, q?: number) {
+      return tb.call(this, cb, asSafari(type), q);
+    };
+  });
+  await open(page, 'compress-image');
+  await expect(page.getByLabel('Save as')).toHaveValue('webp');
+  const { download, bytes } = await save(page);
+  expect(download.suggestedFilename()).toBe('photo-compressed.webp');
+  expect(isWebp(bytes)).toBe(true);
+  await expect(page.getByText(/% smaller/)).toBeVisible();
+});
+
 test('convert to JPEG makes see-through areas white, not black', async ({ page }) => {
   await open(page, 'convert-image', true);
   await expect(page.getByLabel('Save as')).toHaveValue('jpeg');

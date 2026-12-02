@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Fixed
+- **Safari (WebKit on macOS) passes the whole browser suite:** 171 of 171 on CI. WebP saving falls back to a built-in libwebp encoder where the canvas can't write WebP; the report dialog returns focus to its button; Compress video says so when Safari's encoder can't shrink an already compact file and a lower resolution does. Media workers load under Safari's isolation checks, the program monitor draws without `transferControlToOffscreen`, and outputs and proxies fall back to memory when OPFS is unavailable. The WebKit job now runs on the Intel macOS pool, which has free machines.
+
 ### Added
 - **Batch processing:** two new tools, Batch compress & convert videos and Batch convert & resize images. Drop up to 200 files, choose one set of settings, and each file runs in turn through the same validated pipeline as the single-file tools.
   - **One failure never stops the rest:** each file shows its own result or reason; press Process again to retry only what is left.

@@ -35,7 +35,19 @@ test('compress video makes a smaller valid MP4', async ({ page }) => {
   expect(meta.video?.width).toBe(1280);
   expect(meta.audio).not.toBeNull();
   expect(Math.abs(meta.duration - 5)).toBeLessThan(0.1);
-  expect(readFileSync(out).length).toBeLessThan(readFileSync(SRC).length);
+  const srcSize = readFileSync(SRC).length;
+  if (readFileSync(out).length < srcSize) return;
+  // WebKit's H.264 encoder (VideoToolbox) stops at about 500 kbit/s at 720p, and this source is already
+  // 490 kbit/s. Then the tool must say so (never claim a saving), and its advice must work:
+  // a lower maximum resolution gives a smaller file.
+  expect(test.info().project.name, 'only WebKit has this encoder floor; elsewhere the file must shrink').toBe('webkit');
+  await expect(page.getByText(/could not make this file smaller/)).toBeVisible();
+  await page.getByRole('button', { name: 'Change settings' }).click();
+  await page.getByLabel('Maximum resolution').selectOption('480');
+  await page.getByRole('button', { name: 'Compress', exact: true }).click();
+  const smaller = await download(page);
+  expect((await inspectInNode(smaller)).video?.height).toBe(480);
+  expect(readFileSync(smaller).length).toBeLessThan(srcSize);
 });
 
 test('compress to target size stays under the limit', async ({ page }) => {

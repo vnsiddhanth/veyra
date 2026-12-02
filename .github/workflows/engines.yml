@@ -9,6 +9,10 @@ on:
         description: 'Only run tests whose title matches (Playwright -g); empty = all'
         type: string
         default: ''
+      mac:
+        description: 'macOS runner for WebKit (macos-latest is arm64 and often has no free machines)'
+        type: string
+        default: 'macos-15-intel'
   push:
     branches: [main]
 
@@ -45,7 +49,9 @@ jobs:
           - project: firefox
             os: ubuntu-latest
           - project: webkit
-            os: macos-latest
+            # The arm64 pool behind macos-latest is often full ("not acquired by Runner"), and the job
+            # then sits for 15 minutes and is cancelled without running. The Intel pool has room.
+            os: ${{ inputs.mac || 'macos-15-intel' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
