@@ -1,0 +1,34 @@
+appId: dev.pages.veyraedit
+productName: Veyra
+copyright: MIT licence
+directories:
+  output: release
+  buildResources: build
+files:
+  - main.mjs
+  - site-files.mjs
+  - site/**
+  - build/icon.png
+  - '!node_modules/**'
+# File names stay the same in every release, so the website can link to the latest one.
+win:
+  target: [{ target: nsis, arch: [x64] }]
+nsis:
+  artifactName: Veyra-Setup.${ext}
+  oneClick: true
+  perMachine: false
+mac:
+  category: public.app-category.video
+  target:
+    - { target: dmg, arch: [arm64, x64] }
+  # Ad-hoc signature: enough for Apple silicon to run it. Not notarised (that needs a paid Apple account).
+  identity: '-'
+  hardenedRuntime: false
+dmg:
+  artifactName: Veyra-mac-${arch}.${ext}
+linux:
+  category: AudioVideo
+  target: [{ target: AppImage, arch: [x64] }]
+appImage:
+  artifactName: Veyra-linux-x64.${ext}
+publish: null
