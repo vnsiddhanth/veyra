@@ -50,10 +50,11 @@ async function open() {
   return { app: { close, windows: () => context.pages() }, page };
 }
 
-/** Type a path into the system's open/save dialog. Windows only: the other systems have no scriptable dialog on CI. */
-function answerDialog(path) {
-  const script = `Start-Sleep 4; Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.SendKeys]::SendWait('${path.replace(/[+^%~(){}[\]]/g, '{$&}')}'); Start-Sleep 1; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')`;
-  spawn('powershell', ['-NoProfile', '-Sta', '-Command', script], { stdio: 'inherit' });
+/** Type into the system's dialogs, one after another. Windows only: the other systems have no scriptable dialog on CI. */
+function answerDialogs(...texts) {
+  const send = (keys) => `Start-Sleep 4; [System.Windows.Forms.SendKeys]::SendWait('${keys}')`;
+  const lines = texts.map((t) => send(`${t.replace(/[+^%~(){}[\]]/g, '{$&}')}{ENTER}`));
+  spawn('powershell', ['-NoProfile', '-Sta', '-Command', ['Add-Type -AssemblyName System.Windows.Forms', ...lines].join('; ')], { stdio: 'inherit' });
 }
 
 const step = async (name, f) => {
@@ -91,7 +92,7 @@ try {
     await page.getByRole('button', { name: /New project|Create your first project/ }).first().click();
     await page.waitForURL(/\/editor\/prj_/);
     if (process.platform === 'win32') {
-      answerDialog(SRC);
+      answerDialogs(SRC);
       await media().getByRole('button', { name: 'Import' }).first().click();
     } else await media().locator('input[type=file]').setInputFiles(SRC);
     const card = cards().first();
@@ -108,11 +109,13 @@ try {
     await dialog.getByRole('button', { name: 'Export', exact: true }).click();
     const link = dialog.getByRole('link', { name: 'Download' });
     await link.waitFor({ timeout: 90_000 });
-    const out = join(tmp, 'export.mp4');
+    const out = process.platform === 'win32' ? join(import.meta.dirname, '..', 'release', `export-${Date.now()}.mp4`) : join(tmp, 'export.mp4');
     if (process.platform === 'win32') {
-      answerDialog(out);
+      // The temporary folder is inside AppData, which is off limits: the app says so, and Enter picks "Choose another folder".
+      answerDialogs(join(tmp, 'blocked.mp4'), '', out);
       await dialog.getByRole('button', { name: 'Save to a folder…' }).click();
-      await dialog.getByText(/Saved as/).waitFor();
+      await dialog.getByText(/Saved as export-/).waitFor();
+      assert.equal(existsSync(join(tmp, 'blocked.mp4')), false);
     } else {
       const b64 = await link.evaluate(async (a) => {
         const bytes = new Uint8Array(await (await fetch(a.href)).arrayBuffer());

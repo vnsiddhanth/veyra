@@ -139,6 +139,21 @@ else {
     session.defaultSession.setPermissionRequestHandler((wc, permission, cb) => cb(ok(permission, wc.getURL())));
     session.defaultSession.setPermissionCheckHandler((_wc, permission, origin) => ok(permission, origin));
 
+    // Chromium keeps pages out of system and app-data folders. Without this, choosing one would silently do nothing.
+    session.defaultSession.on('file-system-access-restricted', async (_e, details, callback) => {
+      const options = {
+        type: 'info',
+        buttons: ['Choose another folder', 'Cancel'],
+        defaultId: 0,
+        cancelId: 1,
+        message: 'Veyra can’t use this folder.',
+        detail: `${details.path}\n\nIt belongs to your system or to other apps. Choose another one, such as Videos or Documents.`,
+      };
+      const win = BrowserWindow.getFocusedWindow();
+      const { response } = await (win ? dialog.showMessageBox(win, options) : dialog.showMessageBox(options));
+      callback(response === 0 ? 'tryAgain' : 'deny');
+    });
+
     buildMenu();
     createWindow();
   });
