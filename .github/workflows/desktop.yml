@@ -26,7 +26,8 @@ jobs:
       matrix:
         include:
           - { os: windows-latest, name: windows, exe: release/win-unpacked/Veyra.exe }
-          - { os: macos-latest, name: mac, exe: release/mac-arm64/Veyra.app/Contents/MacOS/Veyra }
+          # The Apple silicon pool often has no free machines. Both Mac builds are made here; the Intel one is tested.
+          - { os: macos-15-intel, name: mac, exe: release/mac/Veyra.app/Contents/MacOS/Veyra }
           - { os: ubuntu-latest, name: linux, exe: release/linux-unpacked/veyra-desktop }
     steps:
       - uses: actions/checkout@v4
