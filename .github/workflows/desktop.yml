@@ -76,7 +76,7 @@ jobs:
           merge-multiple: true
       - name: Draft the release
         run: |
-          cd files && sha256sum *.exe *.dmg *.AppImage > SHA256SUMS.txt
+          cd files/release && sha256sum *.exe *.dmg *.AppImage > SHA256SUMS.txt
           gh release create "$GITHUB_REF_NAME" --draft --repo "$GITHUB_REPOSITORY" --title "Veyra for desktop ${GITHUB_REF_NAME#desktop-v}" --notes "Veyra for Windows, macOS and Linux." *.exe *.dmg *.AppImage SHA256SUMS.txt
         env:
           GH_TOKEN: ${{ github.token }}
