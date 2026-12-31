@@ -20,6 +20,7 @@ for (const [name, path] of [
   ['guide', '/guide'],
   ['report a problem', '/feedback'],
   ['for filmmakers', '/filmmakers'],
+  ['desktop app', '/download'],
   ['film tool', '/tools/remove-background-noise'],
   ['batch tool', '/tools/batch-video'],
   ['automatic subtitles', '/tools/auto-subtitles'],

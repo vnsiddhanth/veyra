@@ -1,0 +1,21 @@
+{
+  "name": "veyra-desktop",
+  "productName": "Veyra",
+  "private": true,
+  "version": "1.3.0",
+  "type": "module",
+  "description": "Veyra video editor for Windows, macOS and Linux.",
+  "author": "Siddhanth Vishnubhotla",
+  "homepage": "https://veyraedit.pages.dev",
+  "license": "MIT",
+  "main": "main.mjs",
+  "devDependencies": {
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0"
+  },
+  "scripts": {
+    "prepare-site": "node prepare.mjs",
+    "start": "node prepare.mjs && electron .",
+    "dist": "node prepare.mjs && electron-builder --publish never"
+  }
+}

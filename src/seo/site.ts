@@ -141,6 +141,11 @@ export function pageInfo(path: string, site = ''): PageInfo | null {
       'Scopes, dialogue noise reduction, LUFS loudness, rolling credits, freeze frames and FCPXML hand-off to DaVinci Resolve. Free, in your browser, nothing uploaded.',
       'Finish your short film in the browser',
     ],
+    '/download': [
+      `Download the Desktop App — Windows, Mac, Linux | ${BRAND.name}`,
+      `${BRAND.name} for Windows, macOS and Linux: the free video editor and every tool in one app that works offline. No account, no watermark, nothing uploaded.`,
+      `${BRAND.name} for desktop`,
+    ],
     '/feedback': [`Report a Problem — ${BRAND.name}`, `Report a bug, make a complaint or suggest an idea for ${BRAND.name}.`, 'Report a problem'],
   };
   const s = simple[path];
@@ -158,9 +163,19 @@ export function pageInfo(path: string, site = ''): PageInfo | null {
   return { path, title, description, h1, jsonLd: ld };
 }
 
+const RELEASE = `${BRAND.repoUrl}/releases/latest/download`;
+
+/** Desktop installers of the latest GitHub release. File names are set in desktop/electron-builder.yml. */
+export const DESKTOP_DOWNLOADS = [
+  { system: 'windows', name: 'Windows', detail: 'Installer for 64-bit Windows', url: `${RELEASE}/Veyra-Setup.exe` },
+  { system: 'mac', name: 'Mac with Apple silicon', detail: 'Disk image for M-series Macs', url: `${RELEASE}/Veyra-mac-arm64.dmg` },
+  { system: 'mac', name: 'Mac with Intel', detail: 'Disk image for older Macs', url: `${RELEASE}/Veyra-mac-x64.dmg` },
+  { system: 'linux', name: 'Linux', detail: 'AppImage for 64-bit Linux', url: `${RELEASE}/Veyra-linux-x64.AppImage` },
+] as const;
+
 /** Every public route, for the sitemap and static pages. */
 export function publicPaths(): string[] {
-  return ['/', '/tools', '/filmmakers', '/editor', '/guide', '/privacy', '/compatibility', '/benchmark', '/feedback', ...TOOLS.map((t) => `/tools/${t.slug}`)];
+  return ['/', '/tools', '/filmmakers', '/editor', '/guide', '/privacy', '/compatibility', '/benchmark', '/download', '/feedback', ...TOOLS.map((t) => `/tools/${t.slug}`)];
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -199,6 +214,8 @@ export function staticBody(info: PageInfo): string {
   } else if (info.path === '/filmmakers') {
     for (const g of FILM_KIT) main += `<h2>${esc(g.title)}</h2>${toolList(g.tools.flatMap((x) => TOOLS.filter((t) => t.slug === x.slug)))}`;
     main += '<h2>In the editor</h2><ul><li>Video scopes: waveform, RGB parade, vectorscope, histogram</li><li>Framing guides: safe areas, 2.39:1, 1.85:1, 4:3, 9:16</li><li>Dialogue noise reduction, EQ, compressor, auto-ducking</li><li>Delivery loudness to −14, −16, −23 or −24 LUFS</li><li>Freeze frame, speed ramps, rolling credits, LUTs, curves, chroma key</li><li>FCPXML and EDL hand-off to DaVinci Resolve, Premiere and Final Cut</li></ul>';
+  } else if (info.path === '/download') {
+    main += `<ul>${DESKTOP_DOWNLOADS.map((d) => `<li><a href="${d.url}">${esc(d.name)}</a> — ${esc(d.detail)}</li>`).join('')}</ul>`;
   } else if (info.path === '/' || info.path === '/tools') {
     if (info.path === '/') main += `<p><strong>${esc(PROMISE)}</strong> No account, no watermark, no file size limit set by us.</p><p><a href="/editor">Open the editor</a> or pick a tool:</p>`;
     main += byCategory();
@@ -226,6 +243,7 @@ export function llmsTxt(site: string): string {
     `- [Editor](${site}/editor): multitrack timeline editor with cuts, transitions, titles, colour and audio mixing`,
     `- [All tools](${site}/tools)`,
     `- [Guide](${site}/guide): how to use every tool`,
+    `- [Desktop app](${site}/download): Windows, macOS and Linux`,
     `- [Privacy](${site}/privacy): what stays on the device`,
     '',
     ...cats.flatMap((c) => {

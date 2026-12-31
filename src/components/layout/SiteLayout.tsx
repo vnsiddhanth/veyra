@@ -142,6 +142,7 @@ export function SiteLayout() {
                 ['/tools', 'All tools'],
                 ['/filmmakers', 'For Filmmakers'],
                 ['/guide', 'Guide'],
+                ['/download', 'Desktop app'],
               ]}
             />
             <FooterCol
