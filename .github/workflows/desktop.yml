@@ -48,6 +48,7 @@ jobs:
         run: npm run dist
         working-directory: desktop
       - name: Test the packaged app
+        timeout-minutes: 6
         run: ${{ matrix.name == 'linux' && 'xvfb-run -a' || '' }} node test/app.test.mjs ${{ matrix.exe }}
         working-directory: desktop
       - uses: actions/upload-artifact@v4

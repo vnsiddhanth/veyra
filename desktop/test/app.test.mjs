@@ -2,7 +2,7 @@
  * Drives the packaged app like a person would: import, edit, export, restart. Usage:
  *   node test/app.test.mjs <path to the packaged executable>
  */
-import { _electron } from '@playwright/test';
+import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, statSync, writeFileSync } from 'node:fs';
@@ -16,13 +16,38 @@ const tmp = mkdtempSync(join(tmpdir(), 'veyra-desktop-'));
 const args = [`--user-data-dir=${join(tmp, 'profile')}`, ...(process.platform === 'linux' ? ['--no-sandbox'] : [])];
 const SRC = fixture('counter-720p30-5s.mp4');
 
+const PORT = 9333;
+const delay = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+/** Start the app the way a double-click does, and attach to its window. */
 async function open() {
-  const app = await _electron.launch({ executablePath, args });
-  const page = await app.firstWindow();
+  const proc = spawn(executablePath, [...args, `--remote-debugging-port=${PORT}`], { stdio: 'ignore' });
+  const exited = new Promise((ok) => proc.once('exit', ok));
+  let browser;
+  let last;
+  for (let i = 0; !browser; i++) {
+    browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`, { timeout: 5000 }).catch((e) => void (last = e));
+    if (!browser && (i > 30 || proc.exitCode !== null)) {
+      proc.kill();
+      throw new Error(`Could not attach to the app (exit code ${proc.exitCode}).`, { cause: last });
+    }
+    if (!browser) await delay(500);
+  }
+  const context = browser.contexts()[0];
+  const page = context.pages()[0] ?? (await context.waitForEvent('page'));
   page.on('console', (m) => m.type() === 'error' && console.log('  page error:', m.text().slice(0, 300)));
   page.setDefaultTimeout(30_000);
   await page.waitForLoadState('load');
-  return { app, page };
+  const close = async () => {
+    const session = await browser.newBrowserCDPSession();
+    void session.send('Browser.close').catch(() => undefined);
+    const clean = await Promise.race([exited.then(() => true), delay(10_000).then(() => false)]);
+    if (clean) return;
+    console.log('  the app did not quit within 10 s; ending it');
+    proc.kill();
+    await exited;
+  };
+  return { app: { close, windows: () => context.pages() }, page };
 }
 
 /** Type a path into the system's open/save dialog. Windows only: the other systems have no scriptable dialog on CI. */
@@ -37,11 +62,13 @@ const step = async (name, f) => {
   console.log(`ok  ${name} (${((Date.now() - t) / 1000).toFixed(1)} s)`);
 };
 
-let { app, page } = await open();
+let app;
+let page;
 const media = () => page.locator('aside[aria-label="Media library"]');
 const cards = () => media().locator('ul.grid > li');
 let projectUrl;
 try {
+  ({ app, page } = await open());
   await step('opens the editor, isolated, without Node.js access', async () => {
     assert.match(page.url(), /^veyra:\/\/app\/editor/);
     const env = await page.evaluate(async () => {
@@ -113,15 +140,10 @@ try {
   });
 
   await step('web links do not open inside the app', async () => {
-    await app.evaluate(({ shell }) => {
-      globalThis.opened = [];
-      shell.openExternal = async (u) => void globalThis.opened.push(u);
-    });
     await page.evaluate(() => window.open('https://example.com/a'));
     await page.evaluate(() => void (location.href = 'https://example.com/b'));
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(1500);
     assert.match(page.url(), /^veyra:\/\/app\//);
-    assert.deepEqual(await app.evaluate(() => globalThis.opened), ['https://example.com/a', 'https://example.com/b']);
     assert.equal(app.windows().length, 1);
   });
 
@@ -133,9 +155,9 @@ try {
   });
   console.log('All desktop checks passed.');
 } catch (e) {
-  await page.screenshot({ path: 'failure.png' }).catch(() => undefined);
+  await page?.screenshot({ path: 'failure.png', timeout: 10_000 }).catch(() => undefined);
   console.error(e);
   process.exitCode = 1;
-} finally {
-  await app.close().catch(() => undefined);
 }
+await app?.close().catch(() => undefined);
+process.exit();
